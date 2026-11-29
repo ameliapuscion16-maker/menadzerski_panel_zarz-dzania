@@ -1,8 +1,8 @@
 'use strict';
 /* Menedżerski Panel Zarządzania — Harmonogram: kalendarz, spotkania, rezerwacja sal, rekomendacja uczestników, ustalenia → zadania */
 
-const ROOMS = ['Sala A', 'Sala B', 'Online', 'Gabinet szefa', 'Inne miejsce'];
-const BOOKABLE = ['Sala A', 'Sala B'];
+const ROOMS = ['Sala Cytrynowa', 'Sala B', 'Online', 'Gabinet szefa', 'Inne miejsce'];
+const BOOKABLE = ['Sala Cytrynowa', 'Sala B'];
 const plShow = { meet: true, cards: true };
 const isNarrow = () => window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
 const plMode = () => (ui.plannerMode === 'month' && isNarrow() && !ui.plModeTouched ? 'agenda' : ui.plannerMode);
@@ -143,7 +143,7 @@ A['pl-new-day'] = (el) => { closePop(); newMeeting(el.dataset.date); };
 function newMeeting(date) {
   const id = uid('mt');
   S.meetings[id] = {
-    id, title: 'Nowe spotkanie', date: date || todayStr(), start: '10:00', end: '11:00', room: 'Sala A', boardId: 'b1', topicLabels: [],
+    id, title: 'Nowe spotkanie', date: date || todayStr(), start: '10:00', end: '11:00', room: 'Sala Cytrynowa', boardId: 'b1', topicLabels: [],
     organizer: members().some((x) => x.id === ui.me) ? ui.me : members()[0].id, participants: [members().some((x) => x.id === ui.me) ? ui.me : members()[0].id], status: 'planned', agenda: '', notes: '', items: [],
   };
   commit({ only: 'main' }); openMeeting(id, true);
