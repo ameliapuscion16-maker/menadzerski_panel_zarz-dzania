@@ -9,15 +9,20 @@ function renderTeamView() {
     const load = x.open > avg * 1.25 ? ['high', 'Wysokie obciążenie'] : x.open < avg * 0.75 ? ['low', 'Niskie obciążenie'] : ['mid', 'Typowe obciążenie'];
     const risksOwned = risksSorted().filter((r) => r.status !== 'closed' && (r.owners || []).includes(m.id));
     return `<section class="panel person">
-      <header class="person-h">${avatar(m.id)}<div class="grow"><h3>${esc(m.name)}</h3><small class="muted">${esc(m.role || '')}</small></div><span class="load load-${load[0]}">${load[1]}</span></header>
+      <header class="person-h">${avatar(m.id)}<div class="grow"><h3>${esc(m.name)}</h3><small class="muted">${esc(m.role || '')}</small><small class="muted block">${ico('lock')} ${usesDefaultPw(m.id) ? 'hasło domyślne' : 'hasło własne'}</small></div><span class="load load-${load[0]}">${load[1]}</span></header>
       <div class="p-stats"><div><b>${x.open}</b><small>otwarte</small></div><div class="${x.overdue ? 'bad' : ''}"><b>${x.overdue}</b><small>po terminie</small></div><div><b>${x.done}</b><small>zakończone</small></div><div><b>${risksOwned.length}</b><small>${plural(risksOwned.length, 'ryzyko', 'ryzyka', 'ryzyk')}</small></div></div>
       ${meter((x.open / maxOpen) * 100, x.overdue ? 'bad' : '')}
       <ul class="p-tasks">${mine.slice(0, 6).map((c) => `<li><button data-act="open-card" data-card="${c.id}"><span class="t-text">${esc(c.title)}</span><span class="pt-r">${c.due ? `<span class="due due-${dueState(c)}">${ico('clock')}${fmtShort(c.due)}</span>` : ''}<span class="dot tone-${cardTone(c)}" title="${esc((S.lists[c.listId] || {}).title || '')}"></span></span></button></li>`).join('') || '<li class="muted">Brak otwartych zadań.</li>'}${mine.length > 6 ? `<li><button class="lnk" data-act="person-tasks" data-id="${m.id}">Pokaż wszystkie ${mine.length}</button></li>` : ''}</ul>
-      <div class="row gap pt">${btn('new-task', `${ico('plus')} Zleć zadanie`, 'sm', `data-member="${m.id}"`)}${btn('person-tasks', 'Wszystkie zadania', 'sm', `data-id="${m.id}"`)}</div></section>`;
+      <div class="row gap pt">${btn('new-task', `${ico('plus')} Zleć zadanie`, 'sm', `data-member="${m.id}"`)}${btn('person-tasks', 'Wszystkie zadania', 'sm', `data-id="${m.id}"`)}${btn('pw-reset', 'Reset hasła', 'sm', `data-id="${m.id}"`)}</div></section>`;
   }).join('');
   const orphans = st.open.filter((c) => !(c.members || []).length);
+  const bossTasks = sortBy(st.open.filter((c) => (c.members || []).includes('boss')), (c) => (c.due || '9999') + norm(c.title));
+  const bossPanel = `<section class="panel"><h2 class="ph">${avatar('boss', 'xs')}Szef: zadania nadzorcze <span class="count">${bossTasks.length}</span><button class="lnk right" data-act="person-tasks" data-id="boss">Wszystkie ${ico('arrow')}</button></h2>
+    <p class="hint">Kontrola pracy zespołu i decyzje kierownicze. Terminy tych zadań i rozmowy 1:1 z każdą osobą widać w harmonogramie.</p>
+    <ul class="p-tasks wide">${bossTasks.map((c) => `<li><button data-act="open-card" data-card="${c.id}"><span class="t-text">${esc(c.title)}${c.series ? ` <small class="muted">↻ ${esc(c.series.label || '')}</small>` : ''}</span><span class="pt-r">${c.due ? `<span class="due due-${dueState(c)}">${ico('clock')}${fmtShort(c.due)}</span>` : ''}<span class="dot tone-${cardTone(c)}" title="${esc((S.lists[c.listId] || {}).title || '')}"></span></span></button></li>`).join('') || '<li class="muted">Brak otwartych zadań nadzorczych.</li>'}</ul></section>`;
   return `<div class="page-grid"><div class="lead-row"><p class="lead">Obciążenie liczone jest z otwartych zadań. Kryterium wiarygodnego statusu wymaga, żeby każde aktywne zadanie miało właściciela.</p>${btn('member-add-open', `${ico('userplus')} Dodaj osobę`, 'sm')}</div>
     <div class="people">${cards}</div>
+    ${bossPanel}
     ${orphans.length ? `<section class="panel"><h2 class="ph">${ico('warn')}Zadania bez właściciela <span class="count">${orphans.length}</span></h2><ul class="p-tasks wide">${orphans.map((c) => `<li><button data-act="open-card" data-card="${c.id}"><span class="t-text">${esc(c.title)}</span><span class="pt-r">${c.due ? `<span class="due due-${dueState(c)}">${ico('clock')}${fmtShort(c.due)}</span>` : ''}<span class="tag tag-warn">przypisz</span></span></button></li>`).join('')}</ul></section>` : ''}</div>`;
 }
 A['person-tasks'] = (el) => { Object.assign(ui.tf, { q: '', status: '', member: el.dataset.id, due: '', label: '', phase: '', period: 'now', group: 'status' }); closePop(); setView('tasks'); };

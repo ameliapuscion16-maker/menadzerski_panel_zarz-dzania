@@ -3,7 +3,7 @@
    Scenariusz: agencja badawcza realizuje „Badanie logistyki w sieciach handlowych” dla 21 zleceń z listy klientów
    (plik Excel „zlecenia_badania_logistyka”: 22 wiersze, po oczyszczeniu 21 unikalnych sieci). Osoby i wyniki są zmyślone. */
 
-const SEED_VERSION = 5;
+const SEED_VERSION = 6;
 const DEMO_START = '2026-11-16'; // poniedziałek rano: początek dnia demonstracyjnego
 
 const LABEL_COLORS = {
@@ -516,6 +516,144 @@ function makeSeed() {
     k7: [['2026-03', 88], ['2026-04', 90], ['2026-05', 93], ['2026-06', 94], ['2026-07', 95], ['2026-08', 96], ['2026-09', 96], ['2026-10', 95]],
   };
   D.meta.project.horizon = '2027-02-26';
+
+  /* ================= KALENDARZ: więcej spotkań oraz zadania nadzorcze Szefa ================= */
+  M.boss = 'boss';
+  const iso = (s, n = 0) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const dowOf = (s) => (new Date(s + 'T12:00:00').getDay() + 6) % 7;
+  const HOLI = new Set(['2026-01-01', '2026-01-06', '2026-04-06', '2026-05-01', '2026-06-04', '2026-11-11', '2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01', '2027-01-06']);
+  const wd = (s) => { let d = s; while (dowOf(d) >= 5 || HOLI.has(d)) d = iso(d, 1); return d; };
+  const endOf = (t, mins) => { const [h, m] = t.split(':').map(Number); const x = h * 60 + m + mins; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
+  const CAL_END = '2027-02-26';
+  const FN = { tz: 'Tomasz', ek: 'Ewa', ml: 'Marek', nd: 'Natalia', kw: 'Karolina' };
+  const keyOf = (id) => Object.keys(M).find((k) => M[k] === id);
+  const BOOK = ['Sala A', 'Sala B'];
+  const roomBusy = (date, room, st, en) => BOOK.includes(room) && Object.values(D.meetings).some((m) => m.date === date && m.room === room && m.start < en && st < m.end);
+  let mxN = 0;
+  const addMx = (title, date, st, en, rooms, topic, org, parts, agenda, series, idOverride) => {
+    const d = wd(date); if (d > CAL_END) return null;
+    const id = idOverride || 'mx' + String(++mxN).padStart(3, '0'); if (D.meetings[id]) return null;
+    const room = rooms.find((r) => !roomBusy(d, r, st, en)) || 'Online';
+    mt(id, title, d, st, en, room, topic, org, parts, d < DEMO_START ? 'done' : 'planned', agenda, '', []);
+    if (series) D.meetings[id].series = series;
+    return id;
+  };
+  const ALLB = [...ALLK, 'boss'];
+
+  /* 1. przegląd tygodniowy zespołu w każdy poniedziałek (od stycznia) */
+  for (let d = '2026-01-12'; d <= '2026-11-09'; d = iso(d, 7)) {
+    const dd = wd(d);
+    addMx('Przegląd tygodniowy zespołu', dd, '10:00', '11:00', ['Sala A', 'Sala B'], ['l_klient'], 'kw', ALLB, 'Stan zadań, decyzje szefa, ryzyka i budżet.', { id: 'przeglad-tyg', label: 'co tydzień' }, 'mw' + dd.replace(/-/g, ''));
+  }
+  /* 2. rozmowy 1:1 Szefa z każdą osobą (nadzór nad zespołem): co miesiąc do września, potem co 2 tygodnie */
+  ['tz', 'ek', 'ml', 'nd', 'kw'].forEach((p, i) => {
+    const slot = ['14:00', '14:30', '15:00', '15:30', '16:00'][i]; const ttl = `Rozmowa 1:1 z Szefem: ${FN[p]}`; const ag = 'Obciążenie, blokery, rozwój i nastroje w zespole.';
+    for (let m = 0; m < 9; m++) {
+      const first = `2026-${String(m + 1).padStart(2, '0')}-01`; const mon = iso(first, (7 - dowOf(first)) % 7);
+      addMx(ttl, iso(mon, 7 * (i % 4) + 1 + (i % 3)), slot, endOf(slot, 30), ['Gabinet szefa'], ['l_klient'], 'boss', ['boss', p], ag, { id: '1na1-' + p, label: 'co miesiąc' });
+    }
+    for (let d = iso('2026-10-06', [0, 1, 2, 8, 9][i]); d <= CAL_END; d = iso(d, 14)) addMx(ttl, d, slot, endOf(slot, 30), ['Gabinet szefa'], ['l_klient'], 'boss', ['boss', p], ag, { id: '1na1-' + p, label: 'co 2 tygodnie' });
+  });
+  /* 3. poranny stand-up w trakcie badania jesiennego */
+  for (let d = '2026-11-02'; d <= '2026-12-18'; d = iso(d, 1)) { if (dowOf(d) >= 5 || HOLI.has(d)) continue; addMx('Poranny stand-up zespołu', d, '08:45', '09:00', ['Online'], ['l_klient'], 'kw', ['kw', 'tz', 'ml', 'ek', 'nd'], 'Co zrobione, co dziś, co blokuje.', { id: 'standup', label: 'codziennie' }); }
+  /* 4. rozmowy z klientami: otwarcie, uzgodnienie wizyt i przekazanie raportu dla każdej z 21 sieci */
+  Object.values(D.cards).filter((c) => /^c_/.test(c.id) && !c.stage && D.lists[c.listId].kind === 'status' && c.due && !c.hist).forEach((c, i) => {
+    const client = c.title.replace(/\s+—.*$/, ''); const own = (c.members || []).map(keyOf).filter(Boolean); const slot = ['09:30', '11:00', '13:00', '14:00', '15:30'][i % 5];
+    addMx(`Call otwarcia: ${client}`, iso(c.due, -24), slot, endOf(slot, 30), ['Online'], ['l_klient'], own[0], own, `Zakres audytu, kontakt w placówkach, terminy wizyt (${client}).`);
+    addMx(`Uzgodnienie wizyt i okien dostaw: ${client}`, iso(c.due, -9), slot, endOf(slot, 30), ['Online'], ['l_klient'], own[0], own, 'Harmonogram wizyt, dostęp do zaplecza, osoby do kontaktu.');
+    addMx(`Przekazanie raportu: ${client}`, iso(c.due, 2), slot, endOf(slot, 45), ['Online'], ['l_klient'], own[0], own, 'Omówienie wyników i rekomendacji operacyjnych.');
+  });
+  /* 5. debriefing wizyt w piątki, przegląd jakości danych co 2 tygodnie */
+  let wk = 0;
+  for (let d = '2026-11-06'; d <= '2026-12-11'; d = iso(d, 7)) addMx(`Debriefing wizyt: tydzień ${++wk}`, d, '14:00', '15:00', ['Sala B', 'Sala A'], ['l_met', 'l_data'], 'tz', ['tz', 'ek', 'ml', 'nd'], 'Wnioski z wizyt, niezgodności protokołu, plan na kolejny tydzień.', { id: 'debrief', label: 'co tydzień' });
+  for (let d = '2026-10-08'; d <= '2026-12-17'; d = iso(d, 14)) addMx('Przegląd jakości danych z loggerów', d, '13:00', '14:00', ['Online'], ['l_data'], 'ml', ['ml', 'ek', 'tz'], 'Kompletność odczytów, luki w danych, kalibracje.', { id: 'jakosc-dane', label: 'co 2 tygodnie' });
+  /* 6. nadzór Szefa: przegląd wyników miesiąca (ostatni piątek) i ocena okresowa zespołu (kwartał) */
+  for (let k = 0; k < 14; k++) {
+    const y = 2026 + Math.floor(k / 12); const mo = k % 12; let d = iso(`${y}-${String(mo + 1).padStart(2, '0')}-01`, 0); const last = new Date(y, mo + 1, 0); d = `${last.getFullYear()}-${String(last.getMonth() + 1).padStart(2, '0')}-${String(last.getDate()).padStart(2, '0')}`;
+    while (dowOf(d) !== 4) d = iso(d, -1);
+    addMx('Przegląd wyników miesiąca z zespołem (Szef)', d, '15:00', '16:00', ['Sala A', 'Sala B'], ['l_klient'], 'boss', ALLB, 'Wskaźniki, wydatki, ryzyka, obciążenie osób i wnioski na kolejny miesiąc.', { id: 'szef-mies', label: 'co miesiąc' });
+  }
+  ['2026-03-31', '2026-06-30', '2026-09-29', '2026-12-15'].forEach((d) => addMx('Ocena okresowa zespołu (Szef)', d, '13:00', '15:00', ['Sala A', 'Sala B'], ['l_klient'], 'boss', ALLB, 'Realizacja celów kwartału, rozmowy o rozwoju i obsadzie.', { id: 'ocena-kw', label: 'co kwartał' }));
+  /* 7. szkolenia, warsztaty, rekrutacja i spotkania kierownictwa */
+  [
+    ['2026-01-15', 'Szkolenie: Excel i analiza danych logistycznych', '10:00', '13:00', ['Sala B'], ['l_data'], 'ek', ['ek', 'ml', 'nd'], 'Tabele przestawne, czyszczenie danych, wykresy.'],
+    ['2026-02-18', 'Warsztat: projektowanie protokołu audytu', '10:00', '12:30', ['Sala B'], ['l_met'], 'ek', ['ek', 'tz', 'ml'], 'Pola protokołu, skale ocen, zdjęcia.'],
+    ['2026-03-19', 'Szkolenie: obsługa loggerów temperatury', '09:00', '11:00', ['Sala B'], ['l_data'], 'ml', ['ml', 'tz', 'ek'], 'Konfiguracja, kalibracja, odczyt i archiwizacja.'],
+    ['2026-04-22', 'Warsztat: raportowanie dla klienta', '13:00', '15:00', ['Sala B'], ['l_klient'], 'nd', ['nd', 'kw', 'ek'], 'Układ raportu, rekomendacje operacyjne.'],
+    ['2026-05-20', 'Szkolenie: RODO i poufność danych klientów', '10:00', '12:00', ['Sala A'], ['l_klient'], 'nd', ALLB, 'Zasady pracy z danymi, NDA, zdjęcia w placówkach.'],
+    ['2026-06-10', 'Warsztat: bezpieczeństwo pracy w placówkach', '10:00', '12:00', ['Sala B'], ['l_met'], 'tz', ['tz', 'ek', 'ml'], 'BHP, zachowanie w zapleczu, łańcuch chłodniczy.'],
+    ['2026-07-15', 'Szkolenie: rozmowy z klientem i negocjacje', '10:00', '13:00', ['Sala A'], ['l_klient'], 'kw', ['kw', 'nd', 'ek'], 'Przygotowanie oferty, obiekcje, zmiany zakresu.'],
+    ['2026-08-19', 'Warsztat: retrospektywa półrocza', '10:00', '12:00', ['Sala A'], ['l_klient'], 'kw', ALLB, 'Co działało, co poprawić, plan II półrocza.'],
+    ['2026-09-16', 'Szkolenie: aplikacja terenowa (wersja pilotażowa)', '10:00', '12:00', ['Sala B'], ['l_met', 'l_data'], 'ml', ['ml', 'tz', 'ek'], 'Formularz wizyty, tryb offline, synchronizacja.'],
+    ['2026-10-14', 'Szkolenie audytorów: sesja 1', '09:00', '12:00', ['Sala B'], ['l_met'], 'tz', ['tz', 'ek', 'ml'], 'Protokół, loggery, zasady w placówce.'],
+    ['2026-10-15', 'Szkolenie audytorów: sesja 2', '09:00', '12:00', ['Sala B'], ['l_met'], 'tz', ['tz', 'ek', 'ml'], 'Aplikacja terenowa, trasy, zdjęcia.'],
+    ['2026-10-16', 'Szkolenie audytorów: sesja 3', '09:00', '12:00', ['Sala B'], ['l_met'], 'tz', ['tz', 'ek', 'ml'], 'Symulacja wizyty i ocena protokołu.'],
+    ['2026-11-18', 'Spotkanie z klientem strategicznym: Biedronka (Szef)', '15:00', '16:00', ['Online'], ['l_klient'], 'boss', ['boss', 'kw', 'nd'], 'Wyniki audytu, oczekiwania wobec kolejnej edycji.'],
+    ['2026-11-30', 'Eskalacja z klientem: Carrefour (godziny dostępu)', '11:30', '12:15', ['Online'], ['l_klient'], 'boss', ['boss', 'kw', 'tz'], 'Ograniczenie godzin zaplecza i dopłata za nadgodziny.'],
+    ['2026-12-02', 'Spotkanie z zarządem: stan projektu i budżet', '15:00', '16:00', ['Sala A'], ['l_klient'], 'boss', ['boss', 'kw'], 'Budżet, ryzyka, decyzje do podjęcia.'],
+    ['2026-12-07', 'Rozmowa rekrutacyjna: audytor (Śląsk) 1', '11:00', '12:00', ['Sala B'], ['l_klient'], 'tz', ['tz', 'kw', 'boss'], 'Doświadczenie terenowe, dostępność, stawka.'],
+    ['2026-12-08', 'Rozmowa rekrutacyjna: audytor (Śląsk) 2', '11:00', '12:00', ['Sala B'], ['l_klient'], 'tz', ['tz', 'kw', 'boss'], 'Doświadczenie terenowe, dostępność, stawka.'],
+    ['2026-12-09', 'Warsztat: wnioski z fali 1 badania', '13:00', '15:00', ['Sala B', 'Sala A'], ['l_met', 'l_data'], 'ek', ['ek', 'tz', 'ml', 'nd'], 'Najczęstsze niezgodności, poprawki protokołu v3.'],
+    ['2026-12-10', 'Spotkanie z klientem strategicznym: Dino (Szef)', '14:00', '15:00', ['Online'], ['l_klient'], 'boss', ['boss', 'kw', 'tz'], 'Opóźniony raport, plan naprawczy.'],
+    ['2026-12-17', 'Prezentacja wyników badania dla zarządu', '11:00', '12:00', ['Sala A'], ['l_klient'], 'boss', ['boss', 'kw', 'ek'], 'Wyniki 21 sieci i rekomendacje.'],
+    ['2026-12-18', 'Podsumowanie badania i kolacja zespołu', '16:00', '18:00', ['Sala A'], ['l_klient'], 'kw', ALLB, 'Podziękowania, wnioski, plan na styczeń.'],
+    ['2026-12-23', 'Spotkanie świąteczne zespołu', '13:00', '14:30', ['Sala A'], ['l_klient'], 'kw', ALLB, 'Podsumowanie roku i życzenia.'],
+    ['2027-01-13', 'Warsztat: ewaluacja protokołu w wersji 3', '10:00', '12:00', ['Sala B'], ['l_met'], 'ek', ['ek', 'tz', 'ml'], 'Wnioski z badania jesiennego do edycji wiosennej.'],
+    ['2027-01-21', 'Rozmowy rekrutacyjne: audytorzy (dzień 1)', '10:00', '15:00', ['Sala B'], ['l_klient'], 'tz', ['tz', 'kw', 'boss'], 'Sześć rozmów po 45 minut.'],
+    ['2027-01-22', 'Rozmowy rekrutacyjne: audytorzy (dzień 2)', '10:00', '14:00', ['Sala B'], ['l_klient'], 'tz', ['tz', 'kw', 'boss'], 'Cztery rozmowy i decyzja o ofertach.'],
+    ['2027-02-17', 'Szkolenie odświeżające audytorów (sesja 2)', '09:00', '12:00', ['Sala B'], ['l_met'], 'tz', ['tz', 'ek', 'ml'], 'Nowe pola protokołu i zmiany w aplikacji.'],
+    ['2027-02-24', 'Warsztat: kalendarz edycji wiosennej', '10:00', '12:00', ['Sala A'], ['l_klient', 'l_met'], 'kw', ALLB, 'Terminy fal, obsada i budżet kolejnej edycji.'],
+  ].forEach(([d, title, st, en, rooms, topic, org, parts, agenda]) => addMx(title, d, st, en, rooms, topic, org, parts, agenda));
+  /* Szef uczestniczy w spotkaniach całego zespołu */
+  Object.values(D.meetings).forEach((m) => { if (m.participants.length >= 4 && !m.participants.includes('boss')) m.participants.push('boss'); });
+
+  /* zadania nadzorcze Szefa: historia, bieżące i planowane (widoczne też w kalendarzu jako terminy) */
+  const SRV = (id, every, label) => ({ id, every, label, rolling: false });
+  const SRVR = (id, every, label) => ({ id, every, label, rolling: true }); // po zamknięciu powstaje kolejne wystąpienie
+  const BOSSH = [
+    ['bh01', 'f1', 'Akceptacja budżetu rocznego 2026 i planu zatrudnienia', '01-20'],
+    ['bh02', 'f1', 'Przegląd oferty badania przed wysyłką do sieci', '02-16'],
+    ['bh03', 'f1', 'Zatwierdzenie dostawcy loggerów i zamówienia', '02-27'],
+    ['bh04', 'f2', 'Nadzór pilotażu: wizyta kontrolna w placówce', '03-24'],
+    ['bh05', 'f2', 'Rozmowy okresowe z zespołem: I kwartał', '03-31', SRV('rozmowy-kw', 'quarter', 'co kwartał')],
+    ['bh06', 'f2', 'Ocena wyników pilotażu i decyzja o skalowaniu', '04-14'],
+    ['bh07', 'f2', 'Zatwierdzenie protokołu audytu w wersji 1.1', '04-24'],
+    ['bh08', 'f3', 'Negocjacje umowy ramowej: stanowisko zarządu', '06-22'],
+    ['bh09', 'f3', 'Rozmowy okresowe z zespołem: II kwartał', '06-30', SRV('rozmowy-kw', 'quarter', 'co kwartał')],
+    ['bh10', 'f3', 'Przegląd półroczny: budżet i obsada', '07-10'],
+    ['bh11', 'f3', 'Zatwierdzenie planu sezonu jesiennego i obsady', '08-31'],
+    ['bh12', 'f3', 'Rozmowy okresowe z zespołem: III kwartał', '09-29', SRV('rozmowy-kw', 'quarter', 'co kwartał')],
+    ['bh13', 'f3', 'Zatwierdzenie budżetu 148 000 zł na badanie jesienne', '09-30'],
+    ['bh14', 'f4', 'Podpisanie umowy ramowej z sieciami', '10-08'],
+    ['bh15', 'f4', 'Nadzór: przegląd obciążenia zespołu', '10-09', SRV('nadzor-tyg', 'week', 'co tydzień')],
+    ['bh16', 'f4', 'Nadzór: przegląd obciążenia zespołu', '10-16', SRV('nadzor-tyg', 'week', 'co tydzień')],
+    ['bh17', 'f4', 'Nadzór: przegląd obciążenia zespołu', '10-23', SRV('nadzor-tyg', 'week', 'co tydzień')],
+    ['bh18', 'f4', 'Nadzór: przegląd obciążenia zespołu', '10-30', SRV('nadzor-tyg', 'week', 'co tydzień')],
+    ['bh19', 'f5', 'Nadzór: przegląd obciążenia zespołu', '11-06', SRV('nadzor-tyg', 'week', 'co tydzień')],
+    ['bh20', 'f5', 'Nadzór: przegląd obciążenia zespołu', '11-13', SRV('nadzor-tyg', 'week', 'co tydzień')],
+    ['bh21', 'f5', 'Kontrola jakości raportów przed wysyłką (próbka 3 raportów)', '11-06', SRV('kontrola-rap', 'week', 'co tydzień')],
+    ['bh22', 'f5', 'Kontrola jakości raportów przed wysyłką (próbka 3 raportów)', '11-13', SRV('kontrola-rap', 'week', 'co tydzień')],
+  ];
+  BOSSH.forEach(([id, phase, title, md, series]) => {
+    const c = card(id, 'l_done', title, { phase, hist: true, labels: ['l_klient'], members: ['boss'], due: `2026-${md}`, desc: 'Zadanie nadzorcze Szefa: kontrola pracy zespołu i decyzje kierownicze.', created: minusDays(md, 10), updated: ts(md, '16:00'), closedAt: ts(md, '16:00'), series });
+    if (!series) delete c.series;
+  });
+  const bossNow = (id, list, title, due, o = {}) => card(id, list, title, { phase: 'f5', labels: ['l_klient'], members: ['boss'], due, created: '2026-11-09T09:00:00', desc: o.desc || 'Zadanie nadzorcze Szefa. Kryterium ukończenia: wszystkie punkty checklisty odhaczone.', series: o.series, checklists: [chk('k_' + id, o.cl[0], o.cl[1])] });
+  bossNow('bn01', 'l_todo', 'Nadzór: przegląd obciążenia zespołu i zadań po terminie', '2026-11-20', { series: SRVR('nadzor-tyg', 'week', 'co tydzień'), cl: ['Przegląd', [['Obciążenie osób', 0], ['Zadania po terminie', 0], ['Zadania bez właściciela', 0], ['Prośby czekające na Szefa', 0]]] });
+  bossNow('bn02', 'l_todo', 'Kontrola jakości raportów przed wysyłką (próbka 3 raportów)', '2026-11-20', { series: SRVR('kontrola-rap', 'week', 'co tydzień'), cl: ['Kontrola', [['Wybór próbki 3 raportów', 0], ['Zgodność z szablonem', 0], ['Poprawność wniosków', 0], ['Uwagi do autorów', 0]]] });
+  bossNow('bn03', 'l_prog', 'Rozmowy 1:1 z zespołem: ocena obciążenia przed falą 2', '2026-11-24', { cl: ['Rozmowy', [['Tomasz', 1], ['Ewa', 1], ['Marek', 0], ['Natalia', 0], ['Karolina', 0]]] });
+  bossNow('bn04', 'l_todo', 'Przegląd budżetu: wydatki wobec harmonogramu', '2026-12-01', { series: SRVR('budzet-szef', 'fortnight', 'co 2 tygodnie'), cl: ['Przegląd', [['Wydatki wobec planu', 0], ['Prognoza do końca badania', 0], ['Decyzje o dopłatach', 0]]] });
+  bossNow('bn07', 'l_todo', 'Analiza opłacalności rozszerzeń zakresu (Aquael, Kakadu Zoo)', '2026-12-02', { cl: ['Analiza', [['Koszt dodatkowych placówek', 0], ['Marża i ryzyko', 0], ['Odpowiedź dla klientów', 0]]] });
+  bossNow('bn05', 'l_todo', 'Ocena kandydatów na audytorów (Śląsk)', '2026-12-04', { cl: ['Rekrutacja', [['Przegląd zgłoszeń', 0], ['Rozmowy rekrutacyjne', 0], ['Decyzja o zatrudnieniu', 0]]] });
+  bossNow('bn06', 'l_todo', 'Przygotowanie prezentacji wyników dla zarządu', '2026-12-15', { cl: ['Prezentacja', [['Kluczowe liczby i wnioski', 0], ['Rekomendacje dla klientów', 0], ['Próba z zespołem', 0]]] });
+  [
+    ['bf01', 'Rozmowy okresowe z zespołem: IV kwartał i cele na 2027', '2026-12-21', SRV('rozmowy-kw', 'quarter', 'co kwartał')],
+    ['bf02', 'Nadzór: przegląd obciążenia zespołu', '2027-01-08', SRV('nadzor-tyg', 'week', 'co tydzień')],
+    ['bf04', 'Ocena roczna zespołu i premie za 2026', '2027-01-15'],
+    ['bf03', 'Kontrola jakości raportów miesięcznych', '2027-01-22', SRV('kontrola-mies', 'month', 'co miesiąc')],
+    ['bf05', 'Zatwierdzenie planu edycji wiosennej 2027 (zakres, budżet, obsada)', '2027-02-05'],
+    ['bf06', 'Przegląd umowy ramowej z klientami cyklicznymi', '2027-02-12'],
+  ].forEach(([id, title, due, series]) => { const c = card(id, 'l_todo', title, { phase: 'f6', labels: ['l_klient'], members: ['boss'], due, created: '2026-11-10T09:00:00', desc: 'Zadanie nadzorcze Szefa. Kryterium ukończenia: decyzja zapisana w panelu.', series }); if (!series) delete c.series; });
 
   /* fazy i data zakończenia dla pozostałych zadań, znaczniki ukończenia */
   Object.values(D.cards).forEach((c) => {

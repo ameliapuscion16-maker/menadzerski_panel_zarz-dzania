@@ -16,7 +16,7 @@ function lsDel(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e)
 const P = {
   mode: 'local',          // 'local' | 'shared'
   state: 'local',         // 'local' | 'connecting' | 'synced' | 'saving' | 'offline' | 'readonly' | 'error'
-  db: null, saved: {}, timer: null, queue: Promise.resolve(), readOnly: false, admin: null, // admin: czy osoba może edytować panel (null = nie wiadomo)
+  db: null, saved: {}, timer: null, queue: Promise.resolve(), readOnly: false, ready: false, admin: null, // admin: czy osoba może edytować panel (null = nie wiadomo)
   onRemote: () => {}, onStatus: () => {}, onError: () => {},
 };
 
@@ -57,10 +57,8 @@ function flush() {
   for (const o of ops) { if (o.t === 'set') P.saved[o.key] = o.js; else delete P.saved[o.key]; }
   setPState('saving');
   P.queue = P.queue.then(async () => {
-    for (const o of ops) {
-      const ref = P.db.doc(o.c + '/' + o.id);
-      if (o.t === 'set') await ref.set(JSON.parse(o.js)); else await ref.delete();
-    }
+    const run = async (o) => { const ref = P.db.doc(o.c + '/' + o.id); if (o.t === 'set') await ref.set(JSON.parse(o.js)); else await ref.delete(); };
+    for (let i = 0; i < ops.length; i += 8) await Promise.all(ops.slice(i, i + 8).map(run)); // różne dokumenty, po 8 naraz (szybsze pierwsze wczytanie danych)
     setPState('synced');
   }).catch((e) => {
     if (e && e.code === 'invalid_argument') { P.readOnly = true; setPState('readonly'); }
@@ -271,7 +269,7 @@ function spawnNext(card, by) {
   S.cards[id] = cp; card.spawned = true;
   logEvent(card, `utworzono kolejne zadanie cykliczne (termin ${fmtLong(nd)})`, by);
   logEvent(cp, 'zadanie cykliczne: powstało po zakończeniu poprzedniego', by);
-  if (typeof toast === 'function') toast(`Powstało kolejne zadanie cykliczne na ${fmtShort(nd)}`);
+  if (!SIM_NOW && typeof toast === 'function') toast(`Powstało kolejne zadanie cykliczne na ${fmtShort(nd)}`); // nie podczas dopisywania dni scenariusza
 }
 function deleteCard(id) { delete S.cards[id]; for (const m of Object.values(S.meetings)) for (const it of m.items || []) if (it.cardId === id) it.cardId = null; }
 function exportJSON() { return JSON.stringify({ app: 'Menedżerski Panel Zarządzania', version: 1, exported: new Date().toISOString(), data: S }, null, 2); }

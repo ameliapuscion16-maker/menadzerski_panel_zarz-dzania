@@ -585,6 +585,22 @@ small.block { display: block; margin-top: 2px; }
 .modal-who { max-width: 560px; }
 @media (max-width: 560px) { .who-grid { grid-template-columns: 1fr; } }
 
+/* ---------- logowanie ---------- */
+#login-root { display: none; }
+body.locked #app { display: none; }
+body.locked #login-root { display: flex; position: fixed; inset: 0; z-index: 90; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; background: radial-gradient(1100px 600px at 12% 0%, #e9c4f6 0%, transparent 60%), radial-gradient(900px 600px at 100% 100%, #f9c3dc 0%, transparent 55%), linear-gradient(160deg, #f6e8fb, #fdf0f7); }
+.login-card { width: 100%; max-width: 520px; margin: auto; padding: 28px 28px 24px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 30px 70px -30px rgba(120, 40, 160, .55); }
+.login-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; } .login-brand .logo { width: 34px; height: 34px; display: inline-flex; } .login-brand .logo svg { width: 100%; height: 100%; } .login-brand b { font-family: var(--font-d); font-size: 15px; color: var(--ink-2); }
+.login-card h1 { font-size: 26px; margin: 0 0 6px; }
+.login-who { display: flex; align-items: center; gap: 12px; margin: 10px 0 16px; } .login-who > span { display: flex; flex-direction: column; line-height: 1.25; } .login-who b { font-size: 17px; } .login-who small { color: var(--ink-3); }
+.login-card .back { margin-bottom: 4px; }
+.login-card input[type=password] { width: 100%; font-size: 16px; padding: 12px 14px; }
+.login-err { min-height: 20px; margin-top: 6px; color: var(--bad); font-size: 13px; font-weight: 600; }
+.login-card .who-grid { margin-top: 16px; }
+.acct { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 8px; border-radius: 10px; background: var(--surface-2); } .acct > span { display: flex; flex-direction: column; line-height: 1.25; } .acct small { color: var(--ink-3); }
+.preview-tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--warn-bg, #fff4d6); color: var(--warn-ink, #7a5200); font-size: 12.5px; font-weight: 600; }
+@media (max-width: 760px) { .preview-tag { display: none; } .login-card { padding: 22px 18px; } }
+
 </style>
 </head>
 <body>
@@ -598,6 +614,7 @@ small.block { display: block; margin-top: 2px; }
   <nav class="tabbar" id="tabbar" aria-label="Szybka nawigacja"></nav>
   <div id="fab-root"></div>
 </div>
+<div id="login-root" class="login" aria-live="polite"></div>
 <div id="pop-root"></div>
 <div id="modal-root"></div>
 <div id="toast-root" aria-live="polite"></div>
@@ -749,7 +766,7 @@ const toggleIn = (arr, v) => { const i = arr.indexOf(v); if (i >= 0) arr.splice(
    Scenariusz: agencja badawcza realizuje „Badanie logistyki w sieciach handlowych” dla 21 zleceń z listy klientów
    (plik Excel „zlecenia_badania_logistyka”: 22 wiersze, po oczyszczeniu 21 unikalnych sieci). Osoby i wyniki są zmyślone. */
 
-const SEED_VERSION = 5;
+const SEED_VERSION = 6;
 const DEMO_START = '2026-11-16'; // poniedziałek rano: początek dnia demonstracyjnego
 
 const LABEL_COLORS = {
@@ -1263,6 +1280,144 @@ function makeSeed() {
   };
   D.meta.project.horizon = '2027-02-26';
 
+  /* ================= KALENDARZ: więcej spotkań oraz zadania nadzorcze Szefa ================= */
+  M.boss = 'boss';
+  const iso = (s, n = 0) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const dowOf = (s) => (new Date(s + 'T12:00:00').getDay() + 6) % 7;
+  const HOLI = new Set(['2026-01-01', '2026-01-06', '2026-04-06', '2026-05-01', '2026-06-04', '2026-11-11', '2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01', '2027-01-06']);
+  const wd = (s) => { let d = s; while (dowOf(d) >= 5 || HOLI.has(d)) d = iso(d, 1); return d; };
+  const endOf = (t, mins) => { const [h, m] = t.split(':').map(Number); const x = h * 60 + m + mins; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
+  const CAL_END = '2027-02-26';
+  const FN = { tz: 'Tomasz', ek: 'Ewa', ml: 'Marek', nd: 'Natalia', kw: 'Karolina' };
+  const keyOf = (id) => Object.keys(M).find((k) => M[k] === id);
+  const BOOK = ['Sala A', 'Sala B'];
+  const roomBusy = (date, room, st, en) => BOOK.includes(room) && Object.values(D.meetings).some((m) => m.date === date && m.room === room && m.start < en && st < m.end);
+  let mxN = 0;
+  const addMx = (title, date, st, en, rooms, topic, org, parts, agenda, series, idOverride) => {
+    const d = wd(date); if (d > CAL_END) return null;
+    const id = idOverride || 'mx' + String(++mxN).padStart(3, '0'); if (D.meetings[id]) return null;
+    const room = rooms.find((r) => !roomBusy(d, r, st, en)) || 'Online';
+    mt(id, title, d, st, en, room, topic, org, parts, d < DEMO_START ? 'done' : 'planned', agenda, '', []);
+    if (series) D.meetings[id].series = series;
+    return id;
+  };
+  const ALLB = [...ALLK, 'boss'];
+
+  /* 1. przegląd tygodniowy zespołu w każdy poniedziałek (od stycznia) */
+  for (let d = '2026-01-12'; d <= '2026-11-09'; d = iso(d, 7)) {
+    const dd = wd(d);
+    addMx('Przegląd tygodniowy zespołu', dd, '10:00', '11:00', ['Sala A', 'Sala B'], ['l_klient'], 'kw', ALLB, 'Stan zadań, decyzje szefa, ryzyka i budżet.', { id: 'przeglad-tyg', label: 'co tydzień' }, 'mw' + dd.replace(/-/g, ''));
+  }
+  /* 2. rozmowy 1:1 Szefa z każdą osobą (nadzór nad zespołem): co miesiąc do września, potem co 2 tygodnie */
+  ['tz', 'ek', 'ml', 'nd', 'kw'].forEach((p, i) => {
+    const slot = ['14:00', '14:30', '15:00', '15:30', '16:00'][i]; const ttl = `Rozmowa 1:1 z Szefem: ${FN[p]}`; const ag = 'Obciążenie, blokery, rozwój i nastroje w zespole.';
+    for (let m = 0; m < 9; m++) {
+      const first = `2026-${String(m + 1).padStart(2, '0')}-01`; const mon = iso(first, (7 - dowOf(first)) % 7);
+      addMx(ttl, iso(mon, 7 * (i % 4) + 1 + (i % 3)), slot, endOf(slot, 30), ['Gabinet szefa'], ['l_klient'], 'boss', ['boss', p], ag, { id: '1na1-' + p, label: 'co miesiąc' });
+    }
+    for (let d = iso('2026-10-06', [0, 1, 2, 8, 9][i]); d <= CAL_END; d = iso(d, 14)) addMx(ttl, d, slot, endOf(slot, 30), ['Gabinet szefa'], ['l_klient'], 'boss', ['boss', p], ag, { id: '1na1-' + p, label: 'co 2 tygodnie' });
+  });
+  /* 3. poranny stand-up w trakcie badania jesiennego */
+  for (let d = '2026-11-02'; d <= '2026-12-18'; d = iso(d, 1)) { if (dowOf(d) >= 5 || HOLI.has(d)) continue; addMx('Poranny stand-up zespołu', d, '08:45', '09:00', ['Online'], ['l_klient'], 'kw', ['kw', 'tz', 'ml', 'ek', 'nd'], 'Co zrobione, co dziś, co blokuje.', { id: 'standup', label: 'codziennie' }); }
+  /* 4. rozmowy z klientami: otwarcie, uzgodnienie wizyt i przekazanie raportu dla każdej z 21 sieci */
+  Object.values(D.cards).filter((c) => /^c_/.test(c.id) && !c.stage && D.lists[c.listId].kind === 'status' && c.due && !c.hist).forEach((c, i) => {
+    const client = c.title.replace(/\s+—.*$/, ''); const own = (c.members || []).map(keyOf).filter(Boolean); const slot = ['09:30', '11:00', '13:00', '14:00', '15:30'][i % 5];
+    addMx(`Call otwarcia: ${client}`, iso(c.due, -24), slot, endOf(slot, 30), ['Online'], ['l_klient'], own[0], own, `Zakres audytu, kontakt w placówkach, terminy wizyt (${client}).`);
+    addMx(`Uzgodnienie wizyt i okien dostaw: ${client}`, iso(c.due, -9), slot, endOf(slot, 30), ['Online'], ['l_klient'], own[0], own, 'Harmonogram wizyt, dostęp do zaplecza, osoby do kontaktu.');
+    addMx(`Przekazanie raportu: ${client}`, iso(c.due, 2), slot, endOf(slot, 45), ['Online'], ['l_klient'], own[0], own, 'Omówienie wyników i rekomendacji operacyjnych.');
+  });
+  /* 5. debriefing wizyt w piątki, przegląd jakości danych co 2 tygodnie */
+  let wk = 0;
+  for (let d = '2026-11-06'; d <= '2026-12-11'; d = iso(d, 7)) addMx(`Debriefing wizyt: tydzień ${++wk}`, d, '14:00', '15:00', ['Sala B', 'Sala A'], ['l_met', 'l_data'], 'tz', ['tz', 'ek', 'ml', 'nd'], 'Wnioski z wizyt, niezgodności protokołu, plan na kolejny tydzień.', { id: 'debrief', label: 'co tydzień' });
+  for (let d = '2026-10-08'; d <= '2026-12-17'; d = iso(d, 14)) addMx('Przegląd jakości danych z loggerów', d, '13:00', '14:00', ['Online'], ['l_data'], 'ml', ['ml', 'ek', 'tz'], 'Kompletność odczytów, luki w danych, kalibracje.', { id: 'jakosc-dane', label: 'co 2 tygodnie' });
+  /* 6. nadzór Szefa: przegląd wyników miesiąca (ostatni piątek) i ocena okresowa zespołu (kwartał) */
+  for (let k = 0; k < 14; k++) {
+    const y = 2026 + Math.floor(k / 12); const mo = k % 12; let d = iso(`${y}-${String(mo + 1).padStart(2, '0')}-01`, 0); const last = new Date(y, mo + 1, 0); d = `${last.getFullYear()}-${String(last.getMonth() + 1).padStart(2, '0')}-${String(last.getDate()).padStart(2, '0')}`;
+    while (dowOf(d) !== 4) d = iso(d, -1);
+    addMx('Przegląd wyników miesiąca z zespołem (Szef)', d, '15:00', '16:00', ['Sala A', 'Sala B'], ['l_klient'], 'boss', ALLB, 'Wskaźniki, wydatki, ryzyka, obciążenie osób i wnioski na kolejny miesiąc.', { id: 'szef-mies', label: 'co miesiąc' });
+  }
+  ['2026-03-31', '2026-06-30', '2026-09-29', '2026-12-15'].forEach((d) => addMx('Ocena okresowa zespołu (Szef)', d, '13:00', '15:00', ['Sala A', 'Sala B'], ['l_klient'], 'boss', ALLB, 'Realizacja celów kwartału, rozmowy o rozwoju i obsadzie.', { id: 'ocena-kw', label: 'co kwartał' }));
+  /* 7. szkolenia, warsztaty, rekrutacja i spotkania kierownictwa */
+  [
+    ['2026-01-15', 'Szkolenie: Excel i analiza danych logistycznych', '10:00', '13:00', ['Sala B'], ['l_data'], 'ek', ['ek', 'ml', 'nd'], 'Tabele przestawne, czyszczenie danych, wykresy.'],
+    ['2026-02-18', 'Warsztat: projektowanie protokołu audytu', '10:00', '12:30', ['Sala B'], ['l_met'], 'ek', ['ek', 'tz', 'ml'], 'Pola protokołu, skale ocen, zdjęcia.'],
+    ['2026-03-19', 'Szkolenie: obsługa loggerów temperatury', '09:00', '11:00', ['Sala B'], ['l_data'], 'ml', ['ml', 'tz', 'ek'], 'Konfiguracja, kalibracja, odczyt i archiwizacja.'],
+    ['2026-04-22', 'Warsztat: raportowanie dla klienta', '13:00', '15:00', ['Sala B'], ['l_klient'], 'nd', ['nd', 'kw', 'ek'], 'Układ raportu, rekomendacje operacyjne.'],
+    ['2026-05-20', 'Szkolenie: RODO i poufność danych klientów', '10:00', '12:00', ['Sala A'], ['l_klient'], 'nd', ALLB, 'Zasady pracy z danymi, NDA, zdjęcia w placówkach.'],
+    ['2026-06-10', 'Warsztat: bezpieczeństwo pracy w placówkach', '10:00', '12:00', ['Sala B'], ['l_met'], 'tz', ['tz', 'ek', 'ml'], 'BHP, zachowanie w zapleczu, łańcuch chłodniczy.'],
+    ['2026-07-15', 'Szkolenie: rozmowy z klientem i negocjacje', '10:00', '13:00', ['Sala A'], ['l_klient'], 'kw', ['kw', 'nd', 'ek'], 'Przygotowanie oferty, obiekcje, zmiany zakresu.'],
+    ['2026-08-19', 'Warsztat: retrospektywa półrocza', '10:00', '12:00', ['Sala A'], ['l_klient'], 'kw', ALLB, 'Co działało, co poprawić, plan II półrocza.'],
+    ['2026-09-16', 'Szkolenie: aplikacja terenowa (wersja pilotażowa)', '10:00', '12:00', ['Sala B'], ['l_met', 'l_data'], 'ml', ['ml', 'tz', 'ek'], 'Formularz wizyty, tryb offline, synchronizacja.'],
+    ['2026-10-14', 'Szkolenie audytorów: sesja 1', '09:00', '12:00', ['Sala B'], ['l_met'], 'tz', ['tz', 'ek', 'ml'], 'Protokół, loggery, zasady w placówce.'],
+    ['2026-10-15', 'Szkolenie audytorów: sesja 2', '09:00', '12:00', ['Sala B'], ['l_met'], 'tz', ['tz', 'ek', 'ml'], 'Aplikacja terenowa, trasy, zdjęcia.'],
+    ['2026-10-16', 'Szkolenie audytorów: sesja 3', '09:00', '12:00', ['Sala B'], ['l_met'], 'tz', ['tz', 'ek', 'ml'], 'Symulacja wizyty i ocena protokołu.'],
+    ['2026-11-18', 'Spotkanie z klientem strategicznym: Biedronka (Szef)', '15:00', '16:00', ['Online'], ['l_klient'], 'boss', ['boss', 'kw', 'nd'], 'Wyniki audytu, oczekiwania wobec kolejnej edycji.'],
+    ['2026-11-30', 'Eskalacja z klientem: Carrefour (godziny dostępu)', '11:30', '12:15', ['Online'], ['l_klient'], 'boss', ['boss', 'kw', 'tz'], 'Ograniczenie godzin zaplecza i dopłata za nadgodziny.'],
+    ['2026-12-02', 'Spotkanie z zarządem: stan projektu i budżet', '15:00', '16:00', ['Sala A'], ['l_klient'], 'boss', ['boss', 'kw'], 'Budżet, ryzyka, decyzje do podjęcia.'],
+    ['2026-12-07', 'Rozmowa rekrutacyjna: audytor (Śląsk) 1', '11:00', '12:00', ['Sala B'], ['l_klient'], 'tz', ['tz', 'kw', 'boss'], 'Doświadczenie terenowe, dostępność, stawka.'],
+    ['2026-12-08', 'Rozmowa rekrutacyjna: audytor (Śląsk) 2', '11:00', '12:00', ['Sala B'], ['l_klient'], 'tz', ['tz', 'kw', 'boss'], 'Doświadczenie terenowe, dostępność, stawka.'],
+    ['2026-12-09', 'Warsztat: wnioski z fali 1 badania', '13:00', '15:00', ['Sala B', 'Sala A'], ['l_met', 'l_data'], 'ek', ['ek', 'tz', 'ml', 'nd'], 'Najczęstsze niezgodności, poprawki protokołu v3.'],
+    ['2026-12-10', 'Spotkanie z klientem strategicznym: Dino (Szef)', '14:00', '15:00', ['Online'], ['l_klient'], 'boss', ['boss', 'kw', 'tz'], 'Opóźniony raport, plan naprawczy.'],
+    ['2026-12-17', 'Prezentacja wyników badania dla zarządu', '11:00', '12:00', ['Sala A'], ['l_klient'], 'boss', ['boss', 'kw', 'ek'], 'Wyniki 21 sieci i rekomendacje.'],
+    ['2026-12-18', 'Podsumowanie badania i kolacja zespołu', '16:00', '18:00', ['Sala A'], ['l_klient'], 'kw', ALLB, 'Podziękowania, wnioski, plan na styczeń.'],
+    ['2026-12-23', 'Spotkanie świąteczne zespołu', '13:00', '14:30', ['Sala A'], ['l_klient'], 'kw', ALLB, 'Podsumowanie roku i życzenia.'],
+    ['2027-01-13', 'Warsztat: ewaluacja protokołu w wersji 3', '10:00', '12:00', ['Sala B'], ['l_met'], 'ek', ['ek', 'tz', 'ml'], 'Wnioski z badania jesiennego do edycji wiosennej.'],
+    ['2027-01-21', 'Rozmowy rekrutacyjne: audytorzy (dzień 1)', '10:00', '15:00', ['Sala B'], ['l_klient'], 'tz', ['tz', 'kw', 'boss'], 'Sześć rozmów po 45 minut.'],
+    ['2027-01-22', 'Rozmowy rekrutacyjne: audytorzy (dzień 2)', '10:00', '14:00', ['Sala B'], ['l_klient'], 'tz', ['tz', 'kw', 'boss'], 'Cztery rozmowy i decyzja o ofertach.'],
+    ['2027-02-17', 'Szkolenie odświeżające audytorów (sesja 2)', '09:00', '12:00', ['Sala B'], ['l_met'], 'tz', ['tz', 'ek', 'ml'], 'Nowe pola protokołu i zmiany w aplikacji.'],
+    ['2027-02-24', 'Warsztat: kalendarz edycji wiosennej', '10:00', '12:00', ['Sala A'], ['l_klient', 'l_met'], 'kw', ALLB, 'Terminy fal, obsada i budżet kolejnej edycji.'],
+  ].forEach(([d, title, st, en, rooms, topic, org, parts, agenda]) => addMx(title, d, st, en, rooms, topic, org, parts, agenda));
+  /* Szef uczestniczy w spotkaniach całego zespołu */
+  Object.values(D.meetings).forEach((m) => { if (m.participants.length >= 4 && !m.participants.includes('boss')) m.participants.push('boss'); });
+
+  /* zadania nadzorcze Szefa: historia, bieżące i planowane (widoczne też w kalendarzu jako terminy) */
+  const SRV = (id, every, label) => ({ id, every, label, rolling: false });
+  const SRVR = (id, every, label) => ({ id, every, label, rolling: true }); // po zamknięciu powstaje kolejne wystąpienie
+  const BOSSH = [
+    ['bh01', 'f1', 'Akceptacja budżetu rocznego 2026 i planu zatrudnienia', '01-20'],
+    ['bh02', 'f1', 'Przegląd oferty badania przed wysyłką do sieci', '02-16'],
+    ['bh03', 'f1', 'Zatwierdzenie dostawcy loggerów i zamówienia', '02-27'],
+    ['bh04', 'f2', 'Nadzór pilotażu: wizyta kontrolna w placówce', '03-24'],
+    ['bh05', 'f2', 'Rozmowy okresowe z zespołem: I kwartał', '03-31', SRV('rozmowy-kw', 'quarter', 'co kwartał')],
+    ['bh06', 'f2', 'Ocena wyników pilotażu i decyzja o skalowaniu', '04-14'],
+    ['bh07', 'f2', 'Zatwierdzenie protokołu audytu w wersji 1.1', '04-24'],
+    ['bh08', 'f3', 'Negocjacje umowy ramowej: stanowisko zarządu', '06-22'],
+    ['bh09', 'f3', 'Rozmowy okresowe z zespołem: II kwartał', '06-30', SRV('rozmowy-kw', 'quarter', 'co kwartał')],
+    ['bh10', 'f3', 'Przegląd półroczny: budżet i obsada', '07-10'],
+    ['bh11', 'f3', 'Zatwierdzenie planu sezonu jesiennego i obsady', '08-31'],
+    ['bh12', 'f3', 'Rozmowy okresowe z zespołem: III kwartał', '09-29', SRV('rozmowy-kw', 'quarter', 'co kwartał')],
+    ['bh13', 'f3', 'Zatwierdzenie budżetu 148 000 zł na badanie jesienne', '09-30'],
+    ['bh14', 'f4', 'Podpisanie umowy ramowej z sieciami', '10-08'],
+    ['bh15', 'f4', 'Nadzór: przegląd obciążenia zespołu', '10-09', SRV('nadzor-tyg', 'week', 'co tydzień')],
+    ['bh16', 'f4', 'Nadzór: przegląd obciążenia zespołu', '10-16', SRV('nadzor-tyg', 'week', 'co tydzień')],
+    ['bh17', 'f4', 'Nadzór: przegląd obciążenia zespołu', '10-23', SRV('nadzor-tyg', 'week', 'co tydzień')],
+    ['bh18', 'f4', 'Nadzór: przegląd obciążenia zespołu', '10-30', SRV('nadzor-tyg', 'week', 'co tydzień')],
+    ['bh19', 'f5', 'Nadzór: przegląd obciążenia zespołu', '11-06', SRV('nadzor-tyg', 'week', 'co tydzień')],
+    ['bh20', 'f5', 'Nadzór: przegląd obciążenia zespołu', '11-13', SRV('nadzor-tyg', 'week', 'co tydzień')],
+    ['bh21', 'f5', 'Kontrola jakości raportów przed wysyłką (próbka 3 raportów)', '11-06', SRV('kontrola-rap', 'week', 'co tydzień')],
+    ['bh22', 'f5', 'Kontrola jakości raportów przed wysyłką (próbka 3 raportów)', '11-13', SRV('kontrola-rap', 'week', 'co tydzień')],
+  ];
+  BOSSH.forEach(([id, phase, title, md, series]) => {
+    const c = card(id, 'l_done', title, { phase, hist: true, labels: ['l_klient'], members: ['boss'], due: `2026-${md}`, desc: 'Zadanie nadzorcze Szefa: kontrola pracy zespołu i decyzje kierownicze.', created: minusDays(md, 10), updated: ts(md, '16:00'), closedAt: ts(md, '16:00'), series });
+    if (!series) delete c.series;
+  });
+  const bossNow = (id, list, title, due, o = {}) => card(id, list, title, { phase: 'f5', labels: ['l_klient'], members: ['boss'], due, created: '2026-11-09T09:00:00', desc: o.desc || 'Zadanie nadzorcze Szefa. Kryterium ukończenia: wszystkie punkty checklisty odhaczone.', series: o.series, checklists: [chk('k_' + id, o.cl[0], o.cl[1])] });
+  bossNow('bn01', 'l_todo', 'Nadzór: przegląd obciążenia zespołu i zadań po terminie', '2026-11-20', { series: SRVR('nadzor-tyg', 'week', 'co tydzień'), cl: ['Przegląd', [['Obciążenie osób', 0], ['Zadania po terminie', 0], ['Zadania bez właściciela', 0], ['Prośby czekające na Szefa', 0]]] });
+  bossNow('bn02', 'l_todo', 'Kontrola jakości raportów przed wysyłką (próbka 3 raportów)', '2026-11-20', { series: SRVR('kontrola-rap', 'week', 'co tydzień'), cl: ['Kontrola', [['Wybór próbki 3 raportów', 0], ['Zgodność z szablonem', 0], ['Poprawność wniosków', 0], ['Uwagi do autorów', 0]]] });
+  bossNow('bn03', 'l_prog', 'Rozmowy 1:1 z zespołem: ocena obciążenia przed falą 2', '2026-11-24', { cl: ['Rozmowy', [['Tomasz', 1], ['Ewa', 1], ['Marek', 0], ['Natalia', 0], ['Karolina', 0]]] });
+  bossNow('bn04', 'l_todo', 'Przegląd budżetu: wydatki wobec harmonogramu', '2026-12-01', { series: SRVR('budzet-szef', 'fortnight', 'co 2 tygodnie'), cl: ['Przegląd', [['Wydatki wobec planu', 0], ['Prognoza do końca badania', 0], ['Decyzje o dopłatach', 0]]] });
+  bossNow('bn07', 'l_todo', 'Analiza opłacalności rozszerzeń zakresu (Aquael, Kakadu Zoo)', '2026-12-02', { cl: ['Analiza', [['Koszt dodatkowych placówek', 0], ['Marża i ryzyko', 0], ['Odpowiedź dla klientów', 0]]] });
+  bossNow('bn05', 'l_todo', 'Ocena kandydatów na audytorów (Śląsk)', '2026-12-04', { cl: ['Rekrutacja', [['Przegląd zgłoszeń', 0], ['Rozmowy rekrutacyjne', 0], ['Decyzja o zatrudnieniu', 0]]] });
+  bossNow('bn06', 'l_todo', 'Przygotowanie prezentacji wyników dla zarządu', '2026-12-15', { cl: ['Prezentacja', [['Kluczowe liczby i wnioski', 0], ['Rekomendacje dla klientów', 0], ['Próba z zespołem', 0]]] });
+  [
+    ['bf01', 'Rozmowy okresowe z zespołem: IV kwartał i cele na 2027', '2026-12-21', SRV('rozmowy-kw', 'quarter', 'co kwartał')],
+    ['bf02', 'Nadzór: przegląd obciążenia zespołu', '2027-01-08', SRV('nadzor-tyg', 'week', 'co tydzień')],
+    ['bf04', 'Ocena roczna zespołu i premie za 2026', '2027-01-15'],
+    ['bf03', 'Kontrola jakości raportów miesięcznych', '2027-01-22', SRV('kontrola-mies', 'month', 'co miesiąc')],
+    ['bf05', 'Zatwierdzenie planu edycji wiosennej 2027 (zakres, budżet, obsada)', '2027-02-05'],
+    ['bf06', 'Przegląd umowy ramowej z klientami cyklicznymi', '2027-02-12'],
+  ].forEach(([id, title, due, series]) => { const c = card(id, 'l_todo', title, { phase: 'f6', labels: ['l_klient'], members: ['boss'], due, created: '2026-11-10T09:00:00', desc: 'Zadanie nadzorcze Szefa. Kryterium ukończenia: decyzja zapisana w panelu.', series }); if (!series) delete c.series; });
+
   /* fazy i data zakończenia dla pozostałych zadań, znaczniki ukończenia */
   Object.values(D.cards).forEach((c) => {
     const l = D.lists[c.listId];
@@ -1294,7 +1449,7 @@ function lsDel(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e)
 const P = {
   mode: 'local',          // 'local' | 'shared'
   state: 'local',         // 'local' | 'connecting' | 'synced' | 'saving' | 'offline' | 'readonly' | 'error'
-  db: null, saved: {}, timer: null, queue: Promise.resolve(), readOnly: false, admin: null, // admin: czy osoba może edytować panel (null = nie wiadomo)
+  db: null, saved: {}, timer: null, queue: Promise.resolve(), readOnly: false, ready: false, admin: null, // admin: czy osoba może edytować panel (null = nie wiadomo)
   onRemote: () => {}, onStatus: () => {}, onError: () => {},
 };
 
@@ -1335,10 +1490,8 @@ function flush() {
   for (const o of ops) { if (o.t === 'set') P.saved[o.key] = o.js; else delete P.saved[o.key]; }
   setPState('saving');
   P.queue = P.queue.then(async () => {
-    for (const o of ops) {
-      const ref = P.db.doc(o.c + '/' + o.id);
-      if (o.t === 'set') await ref.set(JSON.parse(o.js)); else await ref.delete();
-    }
+    const run = async (o) => { const ref = P.db.doc(o.c + '/' + o.id); if (o.t === 'set') await ref.set(JSON.parse(o.js)); else await ref.delete(); };
+    for (let i = 0; i < ops.length; i += 8) await Promise.all(ops.slice(i, i + 8).map(run)); // różne dokumenty, po 8 naraz (szybsze pierwsze wczytanie danych)
     setPState('synced');
   }).catch((e) => {
     if (e && e.code === 'invalid_argument') { P.readOnly = true; setPState('readonly'); }
@@ -1549,7 +1702,7 @@ function spawnNext(card, by) {
   S.cards[id] = cp; card.spawned = true;
   logEvent(card, `utworzono kolejne zadanie cykliczne (termin ${fmtLong(nd)})`, by);
   logEvent(cp, 'zadanie cykliczne: powstało po zakończeniu poprzedniego', by);
-  if (typeof toast === 'function') toast(`Powstało kolejne zadanie cykliczne na ${fmtShort(nd)}`);
+  if (!SIM_NOW && typeof toast === 'function') toast(`Powstało kolejne zadanie cykliczne na ${fmtShort(nd)}`); // nie podczas dopisywania dni scenariusza
 }
 function deleteCard(id) { delete S.cards[id]; for (const m of Object.values(S.meetings)) for (const it of m.items || []) if (it.cardId === id) it.cardId = null; }
 function exportJSON() { return JSON.stringify({ app: 'Menedżerski Panel Zarządzania', version: 1, exported: new Date().toISOString(), data: S }, null, 2); }
@@ -1566,11 +1719,11 @@ function importJSON(text) {
 /* Menedżerski Panel Zarządzania — wspólne elementy interfejsu: stan widoku, okna, dymki, powiadomienia, zdarzenia */
 
 const ui = {
-  view: 'overview', me: 'boss', meChosen: false, navOpen: false,
+  view: 'overview', me: 'boss', auth: '', navOpen: false,
   tf: { q: '', status: '', member: '', due: '', label: '', phase: '', period: 'now', group: 'status', collapsed: {}, open: false },
   cardId: null, meetingId: null, strategyTab: 'pestel', calMonth: null, plannerMode: 'month', focus: null,
 };
-const PERSIST = ['view', 'me', 'meChosen', 'plannerMode', 'strategyTab'];
+const PERSIST = ['view', 'me', 'auth', 'plannerMode', 'strategyTab'];
 function loadUi() {
   try {
     const j = JSON.parse(lsGet(LS_UI) || '{}');
@@ -2436,7 +2589,7 @@ A['dc-resolve'] = (el) => {
 'use strict';
 /* Menedżerski Panel Zarządzania — Harmonogram: kalendarz, spotkania, rezerwacja sal, rekomendacja uczestników, ustalenia → zadania */
 
-const ROOMS = ['Sala A', 'Sala B', 'Online', 'Inne miejsce'];
+const ROOMS = ['Sala A', 'Sala B', 'Online', 'Gabinet szefa', 'Inne miejsce'];
 const BOOKABLE = ['Sala A', 'Sala B'];
 const plShow = { meet: true, cards: true };
 const isNarrow = () => window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
@@ -2611,7 +2764,7 @@ function meetingModalHTML() {
     return `<li class="pr ${sel ? 'sel' : ''}"><label class="pr-main"><input type="checkbox" data-chg="mt-part" value="${r.id}" ${sel ? 'checked' : ''} aria-label="${esc(mem.name)}">${avatar(r.id)}<span class="pr-n"><b>${esc(mem.name)}</b><small>${esc(mem.role || '')}</small></span></label>
       <div class="pr-why">${r.rec ? '<span class="tag tag-acc">Rekomendowany</span>' : ''}${r.reasons.length ? r.reasons.map((x) => `<span class="why ${x.w < 0 ? 'neg' : ''}" title="Waga reguły: ${x.w > 0 ? '+' : ''}${x.w}">${x.w > 0 ? '+' : ''}${x.w} · ${esc(x.t)}</span>`).join('') : '<span class="muted">brak powiązań z tematem</span>'}</div>
       <span class="pr-score" title="Suma wag reguł" aria-label="Wynik ${r.score}">${r.score}</span></li>`;
-  }).join('');
+  }).join('') + (() => { const sel = (m.participants || []).includes('boss'); return `<li class="pr ${sel ? 'sel' : ''}"><label class="pr-main"><input type="checkbox" data-chg="mt-part" value="boss" ${sel ? 'checked' : ''} aria-label="Szef">${avatar('boss')}<span class="pr-n"><b>Szef</b><small>Kierownictwo · nadzór nad zespołem</small></span></label><div class="pr-why"><span class="muted">uczestnik nadzorczy, zapraszany ręcznie</span></div></li>`; })();
 
   const items = (m.items || []).map((it) => {
     const card = it.cardId && S.cards[it.cardId];
@@ -2636,7 +2789,7 @@ function meetingModalHTML() {
         <label class="fld"><span>Początek</span><input type="time" value="${m.start}" data-chg="mt-f" data-f="start"></label>
         <label class="fld"><span>Koniec</span><input type="time" value="${m.end}" data-chg="mt-f" data-f="end"></label>
         <label class="fld"><span>Miejsce / sala</span><select data-chg="mt-f" data-f="room">${ROOMS.map((r) => `<option ${m.room === r ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
-        <label class="fld"><span>Organizator</span><select data-chg="mt-f" data-f="organizer">${members().map((x) => `<option value="${x.id}" ${m.organizer === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+        <label class="fld"><span>Organizator</span><select data-chg="mt-f" data-f="organizer">${[BOSS, ...members()].map((x) => `<option value="${x.id}" ${m.organizer === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
       </div>
       ${warns.join('')}
       ${b && (b.labels || []).length ? `<div class="fld"><span>Temat spotkania (obszary zadań używane przez rekomendację)</span><div class="row gap wrap">${b.labels.map((l) => `<label class="chk pill"><input type="checkbox" data-chg="mt-topic" value="${l.id}" ${(m.topicLabels || []).includes(l.id) ? 'checked' : ''}><span class="area lbl-${l.color} wide">${esc(l.name)}</span></label>`).join('')}</div></div>` : ''}
@@ -2672,7 +2825,7 @@ C['mt-topic'] = (el) => { const m = curMeeting(); m.topicLabels = m.topicLabels 
 C['mt-part'] = (el) => { const m = curMeeting(); m.participants = m.participants || []; toggleIn(m.participants, el.value); commit(); };
 A['mt-apply-rec'] = () => {
   const m = curMeeting(); const ids = recommend(m).filter((r) => r.rec).map((r) => r.id);
-  m.participants = [...new Set([m.organizer, ...ids])]; commit(); toast('Zastosowano rekomendację. Możesz ją ręcznie zmienić.');
+  m.participants = [...new Set([m.organizer, ...ids, ...((m.participants || []).includes('boss') ? ['boss'] : [])])]; commit(); toast('Zastosowano rekomendację. Możesz ją ręcznie zmienić.');
 };
 A['mt-status'] = () => { const m = curMeeting(); m.status = m.status === 'done' ? 'planned' : 'done'; commit(); };
 A['mt-del'] = (el) => {
@@ -2751,6 +2904,12 @@ function simMeeting(mid, items) {
   items.forEach((it) => m.items.push({ cardId: null, ...it })); return items.length;
 }
 const nm = (id) => (memberById(id) || {}).name || '';
+/* zamyka najbliższe otwarte zadanie z serii (np. cotygodniowy nadzór Szefa); kolejne wystąpienie powstaje samo */
+function simSeriesDone(sid, by, text) {
+  const c = sortBy(Object.values(S.cards).filter((x) => x.series && x.series.id === sid && !x.hist && isTask(x) && !isCardClosed(x)), (x) => x.due || '')[0];
+  if (!c) return null;
+  simMove(c.id, 'done', by); if (text) simSay(c.id, by, text); return c;
+}
 
 /* ---------- scenariusz: kolejne dni robocze ---------- */
 const SIM_SCRIPT = {
@@ -2774,6 +2933,8 @@ const SIM_SCRIPT = {
     () => simSay('c_shell', 'm_tz', 'Zarządca stacji zgodził się na wizyty po godz. 20:00. Czekam na pisemne potwierdzenie.') && 'Stacja Shell: zarządca zgodził się na wizyty wieczorne.',
   ],
   '2026-11-20': [
+    () => simSeriesDone('nadzor-tyg', 'boss', 'Obciążenie zespołu przejrzane. Tomasz ma najwięcej zadań: omówić na rozmowie 1:1.') && 'Szef: tygodniowy przegląd obciążenia zespołu zakończony.',
+    () => simSeriesDone('kontrola-rap', 'boss', 'Próbka 3 raportów sprawdzona. Do poprawy strona z rekomendacjami w raporcie Dino.') && 'Szef: kontrola jakości raportów zakończona, jedna uwaga do autora.',
     () => { const k = simTick('c_costa', /raport/i, 2); if (k) { simMove('c_costa', 'done', 'm_ek'); simSay('c_costa', 'm_ek', 'Raport przekazany. Klient potwierdził odbiór.'); simKpi('k2', 4.7); simKpi('k3', 71); } return k ? 'Costa Coffee: raport dostarczony w terminie. Ocena klientów wzrosła do 4,7.' : null; },
     () => { const k = simTick('c_maxizoo', /raport/i, 3); if (k) { simMove('c_maxizoo', 'done', 'm_ml'); simSay('c_maxizoo', 'm_ml', 'Raport przekazany klientowi.'); simKpi('k3', 75); } return k ? 'Maxi Zoo: raport dostarczony w terminie.' : null; },
     () => { const a = simTick('c_hebe', /wizyty/i, 3); const b = simTick('c_hebe', /raport/i, 1); if (a) simSay('c_hebe', 'm_tz', 'Wszystkie wizyty wykonane. Raport w przygotowaniu, nadal po terminie.'); return a ? 'Hebe: wizyty zakończone, raport nadal po terminie.' : null; },
@@ -2787,6 +2948,7 @@ const SIM_SCRIPT = {
     () => simExpense('Dojazdy i paliwo: tydzień 4', 4940) && 'Wydatek: Dojazdy i paliwo, 4 940 zł.',
   ],
   '2026-11-24': [
+    () => { const k = simTick('bn03', /rozmowy/i, 3); if (k) { simMove('bn03', 'done', 'boss'); simSay('bn03', 'boss', 'Rozmowy 1:1 zakończone. Tomasz i Ewa potrzebują wsparcia przy fali 2, stąd decyzja o rekrutacji.'); } return k ? 'Szef: rozmowy 1:1 z zespołem zakończone, obciążenie Tomasza i Ewy wymaga wsparcia.' : null; },
     () => { const k = simTick('c_carrefour', /wizyty/i, 3); return k ? 'Carrefour: wykonano kolejne 3 wizyty (4 z 5).' : null; },
     () => simAsk('c_kakadu', 'm_ek', 'Kakadu Zoo prosi o raport również w wersji angielskiej. Czy zatwierdzasz tłumaczenie (ok. 2 400 zł)?') && 'Nowa prośba o decyzję: Kakadu Zoo, tłumaczenie raportu na EN.',
     () => { const r = simRisk('r2', 5, 4); return r ? `Black Friday za 3 dni: ryzyko ${r}.` : null; },
@@ -2805,6 +2967,8 @@ const SIM_SCRIPT = {
     () => simSay('t_rekrut', 'm_kw', 'Wpłynęło 14 zgłoszeń. Czekam na decyzję o stawce, żeby zamknąć nabór.') && 'Rekrutacja audytorów: 14 zgłoszeń, nabór czeka na decyzję szefa.',
   ],
   '2026-11-27': [
+    () => simSeriesDone('nadzor-tyg', 'boss', 'Zadania po terminie: aplikacja terenowa, NDA i kontrola jakości. Zespół ma plan nadrobienia.') && 'Szef: przegląd obciążenia zespołu zakończony, cztery zadania po terminie.',
+    () => simSeriesDone('kontrola-rap', 'boss', 'Raporty Carrefour i Auchan Supermarket bez uwag.') && 'Szef: kontrola jakości raportów zakończona bez uwag.',
     () => { const k = simTick('c_carrefour', /raport/i, 1); if (k) { simMove('c_carrefour', 'done', 'm_ek'); simSay('c_carrefour', 'm_ek', 'Raport przekazany klientowi z dniem opóźnienia.'); simKpi('k3', 74); } return k ? 'Carrefour: raport dostarczony z jednodniowym opóźnieniem.' : null; },
     () => { const k = simTick('c_auchansm', /raport/i, 3); if (k) { simMove('c_auchansm', 'done', 'm_tz'); simSay('c_auchansm', 'm_tz', 'Raport dostarczony w terminie.'); simKpi('k3', 75); } return k ? 'Auchan Supermarket: raport dostarczony w terminie.' : null; },
     () => { const r = simRisk('r2', 3, 4); return r ? `Black Friday minął bez większych zakłóceń: ryzyko ${r}.` : null; },
@@ -2815,10 +2979,13 @@ const SIM_SCRIPT = {
     () => simAsk('c_aquael', 'm_ek', 'Aquael oferuje 5 dodatkowych placówek za dopłatą (ok. 6 500 zł). Czy rozszerzamy zakres zlecenia?') && 'Nowa prośba o decyzję: Aquael, rozszerzenie zakresu o 5 placówek.',
   ],
   '2026-12-01': [
+    () => { const k = simTick('bn04', /wydatki/i, 1); if (k) { simMove('bn04', 'progress', 'boss'); simSay('bn04', 'boss', 'Wydatki wyprzedzają harmonogram o ok. 10 pp. Sprawdzam prognozę do końca badania.'); } return k ? 'Szef: przegląd budżetu rozpoczęty, wydatki wyprzedzają harmonogram.' : null; },
     () => { const k = simTick('c_auchan', /przygot/i, 2); if (k) simSay('c_auchan', 'm_tz', 'Przygotowanie zamknięte. Wizyty ruszają po decyzji o formacie zlecenia.'); return k ? 'Auchan: przygotowanie zakończone, czeka na decyzję szefa.' : null; },
     () => simExpense('Dojazdy i paliwo: tydzień 5', 5100) && 'Wydatek: Dojazdy i paliwo, 5 100 zł.',
   ],
   '2026-12-02': [
+    () => { simTick('bn04', /prognoza|decyzje/i, 2); const c = simMove('bn04', 'done', 'boss'); if (c) simSay('bn04', 'boss', 'Prognoza mieści się w budżecie 148 000 zł przy wstrzymaniu dopłat poza zakresem.'); return c ? 'Szef: przegląd budżetu zakończony, prognoza mieści się w budżecie.' : null; },
+    () => { simTick('bn07', /./, 3); if (simMove('bn07', 'done', 'boss')) { simSay('bn07', 'boss', 'Rozszerzenia opłacalne tylko przy dopłacie klienta. Odpowiedź przygotowana.'); return 'Szef: analiza opłacalności rozszerzeń zakresu zakończona.'; } return null; },
     () => { const k = simTick('c_kakadu', /przygot/i, 3); if (k) { simMove('c_kakadu', 'progress', 'm_ek'); simSay('c_kakadu', 'm_ek', 'Przygotowanie gotowe. Zaczynamy wizyty w pierwszych placówkach.'); } return k ? 'Kakadu Zoo: zlecenie ruszyło (przygotowanie 4 z 4).' : null; },
     () => { const r = simRisk('r5', 4, 4); return r ? `Rekrutacja audytorów stoi: ryzyko ${r}.` : null; },
   ],
@@ -2827,6 +2994,8 @@ const SIM_SCRIPT = {
     () => { simTick('c_mediaexpert', /przygot/i, 1); const k = simTick('c_mediaexpert', /wizyty/i, 2); return k ? 'Media Expert: wykonano pierwsze 2 wizyty.' : null; },
   ],
   '2026-12-04': [
+    () => simSeriesDone('nadzor-tyg', 'boss', 'Obciążenie wyrównane po rekrutacji. Brak zadań bez właściciela.') && 'Szef: przegląd obciążenia zespołu zakończony.',
+    () => simSeriesDone('kontrola-rap', 'boss', 'Próbka raportów bez uwag.') && 'Szef: kontrola jakości raportów zakończona bez uwag.',
     () => { const k = simTick('c_kakadu', /wizyty/i, 2); return k ? 'Kakadu Zoo: wykonano 2 pierwsze wizyty.' : null; },
     () => { const k = simTick('c_moya', /przygot/i, 2); if (k) simMove('c_moya', 'progress', 'm_ml'); return k ? 'Stacja Moya: przygotowanie zakończone, zlecenie ruszyło.' : null; },
   ],
@@ -3220,15 +3389,20 @@ function renderTeamView() {
     const load = x.open > avg * 1.25 ? ['high', 'Wysokie obciążenie'] : x.open < avg * 0.75 ? ['low', 'Niskie obciążenie'] : ['mid', 'Typowe obciążenie'];
     const risksOwned = risksSorted().filter((r) => r.status !== 'closed' && (r.owners || []).includes(m.id));
     return `<section class="panel person">
-      <header class="person-h">${avatar(m.id)}<div class="grow"><h3>${esc(m.name)}</h3><small class="muted">${esc(m.role || '')}</small></div><span class="load load-${load[0]}">${load[1]}</span></header>
+      <header class="person-h">${avatar(m.id)}<div class="grow"><h3>${esc(m.name)}</h3><small class="muted">${esc(m.role || '')}</small><small class="muted block">${ico('lock')} ${usesDefaultPw(m.id) ? 'hasło domyślne' : 'hasło własne'}</small></div><span class="load load-${load[0]}">${load[1]}</span></header>
       <div class="p-stats"><div><b>${x.open}</b><small>otwarte</small></div><div class="${x.overdue ? 'bad' : ''}"><b>${x.overdue}</b><small>po terminie</small></div><div><b>${x.done}</b><small>zakończone</small></div><div><b>${risksOwned.length}</b><small>${plural(risksOwned.length, 'ryzyko', 'ryzyka', 'ryzyk')}</small></div></div>
       ${meter((x.open / maxOpen) * 100, x.overdue ? 'bad' : '')}
       <ul class="p-tasks">${mine.slice(0, 6).map((c) => `<li><button data-act="open-card" data-card="${c.id}"><span class="t-text">${esc(c.title)}</span><span class="pt-r">${c.due ? `<span class="due due-${dueState(c)}">${ico('clock')}${fmtShort(c.due)}</span>` : ''}<span class="dot tone-${cardTone(c)}" title="${esc((S.lists[c.listId] || {}).title || '')}"></span></span></button></li>`).join('') || '<li class="muted">Brak otwartych zadań.</li>'}${mine.length > 6 ? `<li><button class="lnk" data-act="person-tasks" data-id="${m.id}">Pokaż wszystkie ${mine.length}</button></li>` : ''}</ul>
-      <div class="row gap pt">${btn('new-task', `${ico('plus')} Zleć zadanie`, 'sm', `data-member="${m.id}"`)}${btn('person-tasks', 'Wszystkie zadania', 'sm', `data-id="${m.id}"`)}</div></section>`;
+      <div class="row gap pt">${btn('new-task', `${ico('plus')} Zleć zadanie`, 'sm', `data-member="${m.id}"`)}${btn('person-tasks', 'Wszystkie zadania', 'sm', `data-id="${m.id}"`)}${btn('pw-reset', 'Reset hasła', 'sm', `data-id="${m.id}"`)}</div></section>`;
   }).join('');
   const orphans = st.open.filter((c) => !(c.members || []).length);
+  const bossTasks = sortBy(st.open.filter((c) => (c.members || []).includes('boss')), (c) => (c.due || '9999') + norm(c.title));
+  const bossPanel = `<section class="panel"><h2 class="ph">${avatar('boss', 'xs')}Szef: zadania nadzorcze <span class="count">${bossTasks.length}</span><button class="lnk right" data-act="person-tasks" data-id="boss">Wszystkie ${ico('arrow')}</button></h2>
+    <p class="hint">Kontrola pracy zespołu i decyzje kierownicze. Terminy tych zadań i rozmowy 1:1 z każdą osobą widać w harmonogramie.</p>
+    <ul class="p-tasks wide">${bossTasks.map((c) => `<li><button data-act="open-card" data-card="${c.id}"><span class="t-text">${esc(c.title)}${c.series ? ` <small class="muted">↻ ${esc(c.series.label || '')}</small>` : ''}</span><span class="pt-r">${c.due ? `<span class="due due-${dueState(c)}">${ico('clock')}${fmtShort(c.due)}</span>` : ''}<span class="dot tone-${cardTone(c)}" title="${esc((S.lists[c.listId] || {}).title || '')}"></span></span></button></li>`).join('') || '<li class="muted">Brak otwartych zadań nadzorczych.</li>'}</ul></section>`;
   return `<div class="page-grid"><div class="lead-row"><p class="lead">Obciążenie liczone jest z otwartych zadań. Kryterium wiarygodnego statusu wymaga, żeby każde aktywne zadanie miało właściciela.</p>${btn('member-add-open', `${ico('userplus')} Dodaj osobę`, 'sm')}</div>
     <div class="people">${cards}</div>
+    ${bossPanel}
     ${orphans.length ? `<section class="panel"><h2 class="ph">${ico('warn')}Zadania bez właściciela <span class="count">${orphans.length}</span></h2><ul class="p-tasks wide">${orphans.map((c) => `<li><button data-act="open-card" data-card="${c.id}"><span class="t-text">${esc(c.title)}</span><span class="pt-r">${c.due ? `<span class="due due-${dueState(c)}">${ico('clock')}${fmtShort(c.due)}</span>` : ''}<span class="tag tag-warn">przypisz</span></span></button></li>`).join('')}</ul></section>` : ''}</div>`;
 }
 A['person-tasks'] = (el) => { Object.assign(ui.tf, { q: '', status: '', member: el.dataset.id, due: '', label: '', phase: '', period: 'now', group: 'status' }); closePop(); setView('tasks'); };
@@ -3458,6 +3632,159 @@ A['my-go'] = (el) => {
   Object.assign(ui.tf, { q: '', status: '', member: '', due: f === 'overdue' ? 'overdue' : f === 'week' ? 'week' : '', label: '', phase: '', period: 'now', group: 'status' });
   if (f === 'req') { const c = Object.values(S.cards).find((x) => !x.archived && x.decision && x.decision.by === ui.me && x.decision.status === 'pending'); if (c) { openCard(c.id); return; } }
   setView('tasks');
+};
+
+'use strict';
+/* Menedżerski Panel Zarządzania — logowanie hasłem: ekran logowania, konto, zmiana i reset hasła.
+   Hasło każdej osoby zapisuje się w danych jako skrót SHA-256 z solą; osoba bez własnego hasła używa hasła domyślnego (DEFAULT_PW).
+   To bramka dostępu dla prototypu, a nie pełne zabezpieczenie: dane w bazie wspólnej są odczytywane przez przeglądarkę każdego, kto ma dostęp do panelu. */
+
+const DEFAULT_PW = '1234';
+const MIN_PW = 4;
+
+const sha256 = (() => {
+  const K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  return (str) => {
+    const bytes = new TextEncoder().encode(str); const l = bytes.length;
+    const total = ((l + 9 + 63) >> 6) << 6; const buf = new Uint8Array(total); buf.set(bytes); buf[l] = 0x80;
+    const dv = new DataView(buf.buffer); dv.setUint32(total - 4, (l * 8) >>> 0); dv.setUint32(total - 8, Math.floor((l * 8) / 4294967296));
+    const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]); const w = new Uint32Array(64);
+    for (let o = 0; o < total; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3); const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+        const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+    }
+    return Array.from(H, (x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  };
+})();
+
+/* ---------- hasła ---------- */
+const pwRecord = (id) => ((id === 'boss' ? (S.meta.auth || {}).boss : (memberById(id) || {}).pw) || null);
+const usesDefaultPw = (id) => !pwRecord(id);
+function verifyPw(id, pw) { const r = pwRecord(id); return r ? sha256(r.s + pw) === r.h : pw === DEFAULT_PW; }
+function makePw(pw) { const s = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); return { s, h: sha256(s + pw) }; }
+function storePw(id, rec) {
+  if (id === 'boss') { S.meta.auth = S.meta.auth || { v: 1 }; if (rec) S.meta.auth.boss = rec; else delete S.meta.auth.boss; return true; }
+  const m = memberById(id); if (!m) return false;
+  if (rec) m.pw = rec; else delete m.pw;
+  return true;
+}
+
+/* ---------- ekran logowania ---------- */
+const login = { pick: null, err: '', fails: 0, until: 0 };
+
+function renderLogin() {
+  const root = $('#login-root'); if (!root) return;
+  const locked = !ui.auth;
+  document.body.classList.toggle('locked', locked);
+  const app = $('#app'); if (app) { if (locked) app.setAttribute('inert', ''); else app.removeAttribute('inert'); }
+  if (!locked) { root.innerHTML = ''; return; }
+  const who = login.pick ? memberById(login.pick) : null;
+  const all = [BOSS, ...members()];
+  const head = `<div class="login-brand"><span class="logo">${LOGO}</span><b>Menedżerski Panel Zarządzania</b></div>`;
+  const wait = !P.ready ? '<p class="hint">Łączenie ze wspólną bazą zespołu…</p>' : '';
+  const body = !who
+    ? `<h1>Zaloguj się</h1><p class="hint">Wybierz osobę, a potem wpisz jej hasło. Każda osoba widzi w panelu swoje zadania, spotkania i prośby, a Szef cały projekt.</p>${wait}
+       <div class="who-grid">${all.map((m) => { const off = m.id === 'boss' && !bossAllowed(); return `<button class="who ${m.id === 'boss' ? 'boss' : ''}" data-act="login-pick" data-id="${m.id}" ${off ? 'disabled' : ''}>${avatar(m.id, 'md')}<span><b>${esc(m.name)}</b><small>${m.id === 'boss' ? (off ? 'tylko właściciel i redaktorzy panelu' : 'cały projekt, decyzje, budżet, ryzyka') : esc(m.role || 'Członek zespołu')}</small></span></button>`; }).join('')}</div>`
+    : `<button class="lnk back" data-act="login-back">${ico('chevl')} Inna osoba</button>
+       <div class="login-who">${avatar(who.id, 'md')}<span><b>${esc(who.name)}</b><small>${who.id === 'boss' ? 'Szef' : esc(who.role || 'Członek zespołu')}</small></span></div>
+       <label class="fld"><span>Hasło</span><input id="lg-pw" type="password" autocomplete="current-password" maxlength="100" data-enter="login-submit" aria-describedby="lg-err" ${!P.ready ? 'disabled' : ''}></label>
+       <div class="login-err" id="lg-err" role="alert">${esc(login.err)}</div>
+       ${wait}
+       <div class="row gap pt">${btn('login-submit', 'Zaloguj', 'primary', !P.ready ? 'disabled' : '')}</div>
+       ${usesDefaultPw(who.id) ? `<p class="hint pt">Dane demonstracyjne: hasło tej osoby to <b>${DEFAULT_PW}</b>. Po zalogowaniu zmienisz je w menu konta.</p>` : ''}`;
+  root.innerHTML = `<div class="login-card">${head}${body}</div>`;
+  if (who) setTimeout(() => { const i = $('#lg-pw'); if (i && !i.disabled) i.focus(); }, 30);
+}
+A['login-pick'] = (el) => { login.pick = el.dataset.id; login.err = ''; renderLogin(); };
+A['login-back'] = () => { login.pick = null; login.err = ''; renderLogin(); };
+function loginSubmit() {
+  const id = login.pick; if (!id) return;
+  const pw = ($('#lg-pw') || {}).value || '';
+  const fail = (msg) => { login.err = msg; renderLogin(); const i = $('#lg-pw'); if (i) i.focus(); };
+  if (!P.ready) { fail('Łączenie ze wspólną bazą. Spróbuj za chwilę.'); return; }
+  if (Date.now() < login.until) { fail(`Zbyt wiele błędnych prób. Spróbuj za ${Math.ceil((login.until - Date.now()) / 1000)} s.`); return; }
+  if (id === 'boss' && !bossAllowed()) { fail('Konto Szefa jest dostępne tylko dla właściciela i redaktorów panelu.'); return; }
+  if (!verifyPw(id, pw)) {
+    login.fails++;
+    if (login.fails >= 5) { login.fails = 0; login.until = Date.now() + 30000; fail('Zbyt wiele błędnych prób. Odczekaj 30 sekund.'); } else fail('Nieprawidłowe hasło.');
+    return;
+  }
+  login.fails = 0; login.err = ''; login.pick = null;
+  ui.auth = id; setMe(id); renderLogin(); requestRender();
+  toast(id === 'boss' ? 'Zalogowano jako Szef: widzisz cały projekt' : `Cześć, ${firstName(id)}! Widzisz swoje sprawy.`);
+}
+A['login-submit'] = loginSubmit; K['login-submit'] = loginSubmit;
+
+function logout() {
+  ui.auth = ''; ui.me = 'boss'; ui.cardId = null; ui.meetingId = null; ui.navOpen = false; ui.view = 'overview';
+  Object.assign(ui.tf, { q: '', status: '', member: '', due: '', label: '', phase: '', period: 'now', group: 'status' });
+  saveUi(); closePop(); closeModal(); login.pick = null; login.err = '';
+  renderLogin(); requestRender();
+}
+A.logout = logout;
+
+/* po wczytaniu danych wspólnych: Szef tylko dla właściciela i redaktorów */
+function ensureLogin() {
+  if (P.admin === false && ui.auth === 'boss') { ui.auth = ''; ui.me = 'boss'; saveUi(); }
+  renderLogin();
+}
+
+/* ---------- konto ---------- */
+A['me-open'] = (el) => {
+  if (pop.anchor === el) { closePop(); return; }
+  openPop(el, () => {
+    const who = memberById(ui.auth) || BOSS; const previewing = ui.me !== ui.auth;
+    const preview = ui.auth === 'boss' ? `<h4 class="sim-h">Podgląd widoku osoby</h4><p class="hint">Zobacz panel oczami wybranej osoby, bez wylogowania.</p>${members().map((m) => `<label class="chk row-pick"><input type="radio" name="pv" data-chg="preview-set" value="${m.id}" ${ui.me === m.id ? 'checked' : ''}>${avatar(m.id, 'sm')}<span><b>${esc(m.name)}</b><small>${esc(m.role || '')}</small></span></label>`).join('')}${previewing ? `<div class="pt">${btn('preview-end', 'Wróć do widoku Szefa', 'primary sm')}</div>` : ''}` : '';
+    return `<div class="pop-t">Konto</div>
+      <div class="acct">${avatar(who.id, 'sm')}<span><b>${esc(who.name)}</b><small>${ui.auth === 'boss' ? 'Szef · widok całego projektu' : esc(who.role || 'Członek zespołu') + ' · widok osoby'}</small></span></div>
+      ${preview}
+      <div class="menu pt"><button data-act="pw-open">${ico('lock')} Zmień hasło</button><button data-act="logout">${ico('x')} Wyloguj</button></div>`;
+  }, { w: 320 });
+};
+C['preview-set'] = (el) => { setMe(el.value); toast(`Podgląd widoku: ${memberById(ui.me).name}`); refreshPop(); };
+A['preview-end'] = () => { setMe(ui.auth); closePop(); toast('Widok Szefa'); };
+
+/* ---------- zmiana i reset hasła ---------- */
+function pwModalHTML() {
+  return `<div class="modal-scroll"><header class="m-head"><h2 class="m-h2">Zmień hasło</h2><button class="icon-btn" data-act="close-modal" aria-label="Zamknij">${ico('x')}</button></header>
+    <div class="m-body">
+      <label class="fld"><span>Obecne hasło</span><input id="pw-old" type="password" autocomplete="current-password" maxlength="100" data-enter="pw-save"></label>
+      <label class="fld"><span>Nowe hasło (min. ${MIN_PW} znaki)</span><input id="pw-new" type="password" autocomplete="new-password" maxlength="100" data-enter="pw-save"></label>
+      <label class="fld"><span>Powtórz nowe hasło</span><input id="pw-new2" type="password" autocomplete="new-password" maxlength="100" data-enter="pw-save"></label>
+      <div class="login-err" id="pw-err" role="alert"></div>
+      <div class="m-foot">${btn('close-modal', 'Anuluj')}<span class="grow"></span>${btn('pw-save', `${ico('check')} Zapisz hasło`, 'primary')}</div>
+    </div></div>`;
+}
+A['pw-open'] = () => { closePop(); ui.focus = 'pw-old'; openModal(pwModalHTML, 'modal-form'); };
+function pwSave() {
+  const v = (id) => ($('#' + id) || {}).value || '';
+  const err = (m) => { const e = $('#pw-err'); if (e) e.textContent = m; };
+  if (!verifyPw(ui.auth, v('pw-old'))) { err('Obecne hasło jest nieprawidłowe.'); return; }
+  if (v('pw-new').length < MIN_PW) { err(`Nowe hasło musi mieć co najmniej ${MIN_PW} znaki.`); return; }
+  if (v('pw-new') !== v('pw-new2')) { err('Nowe hasła nie są takie same.'); return; }
+  if (P.readOnly) { err('Nie masz uprawnień do zapisu we wspólnej bazie, więc nie możesz zmienić hasła.'); return; }
+  storePw(ui.auth, makePw(v('pw-new'))); closeModal(); commit(); toast('Hasło zostało zmienione');
+}
+A['pw-save'] = pwSave; K['pw-save'] = pwSave;
+
+A['pw-reset'] = (el) => {
+  const m = memberById(el.dataset.id); if (!m || !isBoss()) return;
+  confirmPop(el, `Zresetować hasło osoby ${m.name} do ${DEFAULT_PW}? Osoba zmieni je po zalogowaniu w menu konta.`, 'Zresetuj', () => { storePw(m.id, null); commit(); toast(`Hasło osoby ${m.name} wróciło do ${DEFAULT_PW}`); });
 };
 
 'use strict';
@@ -3844,7 +4171,7 @@ function renderChrome() {
         ? `<button class="sb-demo" data-act="sim-open" aria-label="Symulacja dni pracy">${ico('calendar')}<span><small>Dzień w panelu · ${simManual() ? 'ręcznie' : 'dziś'}</small><b>${esc(fmtDow(todayStr()))} ${esc(fmtShort(todayStr()))}</b></span><i class="sb-go">${ico('arrow')}</i></button>
       <button class="sb-i" data-act="settings-open">${ico('sliders')}<span>Dane i ustawienia</span></button>`
         : `<div class="sb-demo ro" title="Dzień w panelu ustawia Szef">${ico('calendar')}<span><small>Dzień w panelu</small><b>${esc(fmtDow(todayStr()))} ${esc(fmtShort(todayStr()))}</b></span></div>`}
-      <button class="sb-me" data-act="me-open" aria-label="Pracujesz jako ${esc(me.name)}. Zmień.">${avatar(me.id, 'sm')}<span><b>${esc(me.name)}</b><small>${me.id === 'boss' ? 'widok kierownika' : 'widok osoby: moje sprawy'}</small></span>${ico('chevd')}</button>
+      <button class="sb-me" data-act="me-open" aria-label="Konto: ${esc(me.name)}. Wyloguj lub zmień hasło.">${avatar(me.id, 'sm')}<span><b>${esc(me.name)}</b><small>${ui.me !== ui.auth ? 'podgląd widoku osoby' : me.id === 'boss' ? 'widok kierownika' : 'widok osoby: moje sprawy'}</small></span>${ico('chevd')}</button>
     </div>`;
   const TABS = isBoss() ? ['overview', 'decisions', 'tasks', 'schedule'] : ['overview', 'tasks', 'schedule'];
   const short = { overview: isBoss() ? 'Przegląd' : 'Mój', decisions: 'Decyzje', tasks: 'Zadania', schedule: 'Terminy' };
@@ -3855,34 +4182,19 @@ function renderChrome() {
     <button class="icon-btn menu-btn" data-act="nav-toggle" aria-label="Menu">${ico('menu')}</button>
     <div class="ph-t"><h1>${esc(v.title)}</h1><p>${esc(v.sub())}</p></div>
     <span class="grow"></span>
+    ${ui.me !== ui.auth ? `<span class="preview-tag">Podgląd: ${esc(me.name)} <button class="lnk" data-act="preview-end">Wróć do widoku Szefa</button></span>` : ''}
     <button class="btn" data-act="meeting-new">${ico('calendar')}<span>Zaplanuj spotkanie</span></button>
     <button class="btn primary" data-act="new-task">${ico('plus')}<span>${isBoss() ? 'Zleć zadanie' : 'Dodaj zadanie'}</span></button>`;
 }
 
 /* tożsamość i udostępnianie */
-A['me-open'] = (el) => {
-  if (pop.anchor === el) { closePop(); return; }
-  openPop(el, () => `<div class="pop-t">Pracujesz jako</div><p class="hint">Każda osoba widzi swoje zadania, spotkania i prośby, a Szef cały projekt. To prototyp bez logowania, więc tożsamość wybierasz sam. Komentarze i historia zmian będą podpisane tym imieniem. Wybór zapisuje się tylko w tej przeglądarce.</p>${[BOSS, ...members()].map((m) => { const off = m.id === 'boss' && !bossAllowed(); return `<label class="chk row-pick ${off ? 'off' : ''}"><input type="radio" name="me" data-chg="me-set" value="${m.id}" ${ui.me === m.id ? 'checked' : ''} ${off ? 'disabled' : ''}>${avatar(m.id, 'sm')}<span><b>${esc(m.name)}</b><small>${off ? 'tylko właściciel i redaktorzy panelu' : esc(m.role || '')}</small></span></label>`; }).join('')}`, { w: 320 });
-};
 function setMe(id) {
   if (id === 'boss' && !bossAllowed()) { toast('Widok Szefa jest dostępny tylko dla właściciela i redaktorów panelu.'); return false; }
-  ui.me = id; ui.meChosen = true;
+  ui.me = id;
   Object.assign(ui.tf, { q: '', status: '', member: '', due: '', label: '', phase: '', period: 'now', group: 'status' });
   if (!allowedViews().includes(ui.view)) ui.view = 'overview';
   ui.cardId = null; ui.navOpen = false; saveUi(); setHash(viewHash()); requestRender();
   return true;
-}
-C['me-set'] = (el) => { if (setMe(el.value)) toast(isBoss() ? 'Pracujesz jako Szef: widzisz cały projekt' : `Pracujesz jako ${memberById(ui.me).name}: widzisz swoje sprawy`); else requestRender({ only: 'chrome' }); };
-/* pierwsze uruchomienie: każdy wybiera, kim jest */
-function meChooserHTML() {
-  return `<div class="modal-scroll"><header class="m-head"><h2 class="m-h2">Kim jesteś?</h2></header><div class="m-body">
-    <p class="hint">Każda osoba widzi w panelu swoje zadania, spotkania i prośby o decyzję. Szef widzi cały projekt. To prototyp bez logowania: wybierz siebie, a wybór zapamiętamy w tej przeglądarce. Zmienisz go w lewym dolnym rogu.</p>
-    <div class="who-grid">${[BOSS, ...members()].map((m) => { const off = m.id === 'boss' && !bossAllowed(); return `<button class="who ${m.id === 'boss' ? 'boss' : ''}" data-act="me-pick" data-id="${m.id}" ${off ? 'disabled' : ''}>${avatar(m.id, 'md')}<span><b>${esc(m.name)}</b><small>${m.id === 'boss' ? (off ? 'tylko właściciel i redaktorzy panelu' : 'cały projekt, decyzje, budżet, ryzyka') : esc(m.role || 'Członek zespołu') + ' · moje zadania'}</small></span></button>`; }).join('')}</div></div></div>`;
-}
-A['me-pick'] = (el) => { if (setMe(el.dataset.id)) { closeModal(); toast(isBoss() ? 'Pracujesz jako Szef' : `Cześć, ${firstName(ui.me)}! Widzisz swoje sprawy.`); } };
-function ensureIdentity() {
-  if (P.admin === false && ui.me === 'boss') { ui.me = (members()[0] || {}).id || 'boss'; ui.meChosen = false; if (!allowedViews().includes(ui.view)) ui.view = 'overview'; requestRender(); }
-  if (!ui.meChosen && !modal.render) openModal(meChooserHTML, 'modal-form modal-who');
 }
 A['share-open'] = (el) => {
   if (pop.anchor === el) { closePop(); return; }
@@ -3922,28 +4234,32 @@ P.onRemote = () => {
 
 async function connectShared() {
   const cl = window.claude;
-  if (!cl || typeof cl.use !== 'function') return;
+  if (!cl || typeof cl.use !== 'function') { P.ready = true; renderLogin(); return; }
   let db = null, user = null, canWrite = null, admin = null;
   try { user = await cl.use('user'); } catch (e) { /* */ }
   try { db = await cl.use('db'); } catch (e) { /* */ }
-  if (!db) return;
+  if (!db) { P.ready = true; renderLogin(); return; }
   try { if (user) canWrite = await user.can('data.write'); } catch (e) { /* */ }
   try { if (user) admin = await user.canEdit(); } catch (e) { /* */ }
   P.admin = typeof admin === 'boolean' ? admin : null;
   const ok = await initShared(db, canWrite);
-  if (ok) { simSync(); ensureIdentity(); requestRender(); } else ensureIdentity();
+  P.ready = true;
+  if (ok) { simSync(); requestRender(); }
+  ensureLogin();
 }
 
 function boot() {
   loadLocal(); loadUi();
   if (!VIEWS[ui.view]) ui.view = 'overview';
+  if (!memberById(ui.auth)) ui.auth = '';
   if (!memberById(ui.me)) ui.me = 'boss';
+  if (!ui.auth) ui.me = 'boss'; else if (ui.auth !== 'boss') ui.me = ui.auth;
   if (!allowedViews().includes(ui.view)) ui.view = 'overview';
   applyHash();
   setHash(viewHash());
   doRender({ all: true });
   simSync();
-  if (!ui.meChosen) setTimeout(ensureIdentity, 500);
+  renderLogin();
   connectShared();
   window.addEventListener('beforeunload', () => flush());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });

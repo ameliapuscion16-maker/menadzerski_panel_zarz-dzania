@@ -123,7 +123,7 @@ function renderChrome() {
         ? `<button class="sb-demo" data-act="sim-open" aria-label="Symulacja dni pracy">${ico('calendar')}<span><small>Dzień w panelu · ${simManual() ? 'ręcznie' : 'dziś'}</small><b>${esc(fmtDow(todayStr()))} ${esc(fmtShort(todayStr()))}</b></span><i class="sb-go">${ico('arrow')}</i></button>
       <button class="sb-i" data-act="settings-open">${ico('sliders')}<span>Dane i ustawienia</span></button>`
         : `<div class="sb-demo ro" title="Dzień w panelu ustawia Szef">${ico('calendar')}<span><small>Dzień w panelu</small><b>${esc(fmtDow(todayStr()))} ${esc(fmtShort(todayStr()))}</b></span></div>`}
-      <button class="sb-me" data-act="me-open" aria-label="Pracujesz jako ${esc(me.name)}. Zmień.">${avatar(me.id, 'sm')}<span><b>${esc(me.name)}</b><small>${me.id === 'boss' ? 'widok kierownika' : 'widok osoby: moje sprawy'}</small></span>${ico('chevd')}</button>
+      <button class="sb-me" data-act="me-open" aria-label="Konto: ${esc(me.name)}. Wyloguj lub zmień hasło.">${avatar(me.id, 'sm')}<span><b>${esc(me.name)}</b><small>${ui.me !== ui.auth ? 'podgląd widoku osoby' : me.id === 'boss' ? 'widok kierownika' : 'widok osoby: moje sprawy'}</small></span>${ico('chevd')}</button>
     </div>`;
   const TABS = isBoss() ? ['overview', 'decisions', 'tasks', 'schedule'] : ['overview', 'tasks', 'schedule'];
   const short = { overview: isBoss() ? 'Przegląd' : 'Mój', decisions: 'Decyzje', tasks: 'Zadania', schedule: 'Terminy' };
@@ -134,34 +134,19 @@ function renderChrome() {
     <button class="icon-btn menu-btn" data-act="nav-toggle" aria-label="Menu">${ico('menu')}</button>
     <div class="ph-t"><h1>${esc(v.title)}</h1><p>${esc(v.sub())}</p></div>
     <span class="grow"></span>
+    ${ui.me !== ui.auth ? `<span class="preview-tag">Podgląd: ${esc(me.name)} <button class="lnk" data-act="preview-end">Wróć do widoku Szefa</button></span>` : ''}
     <button class="btn" data-act="meeting-new">${ico('calendar')}<span>Zaplanuj spotkanie</span></button>
     <button class="btn primary" data-act="new-task">${ico('plus')}<span>${isBoss() ? 'Zleć zadanie' : 'Dodaj zadanie'}</span></button>`;
 }
 
 /* tożsamość i udostępnianie */
-A['me-open'] = (el) => {
-  if (pop.anchor === el) { closePop(); return; }
-  openPop(el, () => `<div class="pop-t">Pracujesz jako</div><p class="hint">Każda osoba widzi swoje zadania, spotkania i prośby, a Szef cały projekt. To prototyp bez logowania, więc tożsamość wybierasz sam. Komentarze i historia zmian będą podpisane tym imieniem. Wybór zapisuje się tylko w tej przeglądarce.</p>${[BOSS, ...members()].map((m) => { const off = m.id === 'boss' && !bossAllowed(); return `<label class="chk row-pick ${off ? 'off' : ''}"><input type="radio" name="me" data-chg="me-set" value="${m.id}" ${ui.me === m.id ? 'checked' : ''} ${off ? 'disabled' : ''}>${avatar(m.id, 'sm')}<span><b>${esc(m.name)}</b><small>${off ? 'tylko właściciel i redaktorzy panelu' : esc(m.role || '')}</small></span></label>`; }).join('')}`, { w: 320 });
-};
 function setMe(id) {
   if (id === 'boss' && !bossAllowed()) { toast('Widok Szefa jest dostępny tylko dla właściciela i redaktorów panelu.'); return false; }
-  ui.me = id; ui.meChosen = true;
+  ui.me = id;
   Object.assign(ui.tf, { q: '', status: '', member: '', due: '', label: '', phase: '', period: 'now', group: 'status' });
   if (!allowedViews().includes(ui.view)) ui.view = 'overview';
   ui.cardId = null; ui.navOpen = false; saveUi(); setHash(viewHash()); requestRender();
   return true;
-}
-C['me-set'] = (el) => { if (setMe(el.value)) toast(isBoss() ? 'Pracujesz jako Szef: widzisz cały projekt' : `Pracujesz jako ${memberById(ui.me).name}: widzisz swoje sprawy`); else requestRender({ only: 'chrome' }); };
-/* pierwsze uruchomienie: każdy wybiera, kim jest */
-function meChooserHTML() {
-  return `<div class="modal-scroll"><header class="m-head"><h2 class="m-h2">Kim jesteś?</h2></header><div class="m-body">
-    <p class="hint">Każda osoba widzi w panelu swoje zadania, spotkania i prośby o decyzję. Szef widzi cały projekt. To prototyp bez logowania: wybierz siebie, a wybór zapamiętamy w tej przeglądarce. Zmienisz go w lewym dolnym rogu.</p>
-    <div class="who-grid">${[BOSS, ...members()].map((m) => { const off = m.id === 'boss' && !bossAllowed(); return `<button class="who ${m.id === 'boss' ? 'boss' : ''}" data-act="me-pick" data-id="${m.id}" ${off ? 'disabled' : ''}>${avatar(m.id, 'md')}<span><b>${esc(m.name)}</b><small>${m.id === 'boss' ? (off ? 'tylko właściciel i redaktorzy panelu' : 'cały projekt, decyzje, budżet, ryzyka') : esc(m.role || 'Członek zespołu') + ' · moje zadania'}</small></span></button>`; }).join('')}</div></div></div>`;
-}
-A['me-pick'] = (el) => { if (setMe(el.dataset.id)) { closeModal(); toast(isBoss() ? 'Pracujesz jako Szef' : `Cześć, ${firstName(ui.me)}! Widzisz swoje sprawy.`); } };
-function ensureIdentity() {
-  if (P.admin === false && ui.me === 'boss') { ui.me = (members()[0] || {}).id || 'boss'; ui.meChosen = false; if (!allowedViews().includes(ui.view)) ui.view = 'overview'; requestRender(); }
-  if (!ui.meChosen && !modal.render) openModal(meChooserHTML, 'modal-form modal-who');
 }
 A['share-open'] = (el) => {
   if (pop.anchor === el) { closePop(); return; }
@@ -201,28 +186,32 @@ P.onRemote = () => {
 
 async function connectShared() {
   const cl = window.claude;
-  if (!cl || typeof cl.use !== 'function') return;
+  if (!cl || typeof cl.use !== 'function') { P.ready = true; renderLogin(); return; }
   let db = null, user = null, canWrite = null, admin = null;
   try { user = await cl.use('user'); } catch (e) { /* */ }
   try { db = await cl.use('db'); } catch (e) { /* */ }
-  if (!db) return;
+  if (!db) { P.ready = true; renderLogin(); return; }
   try { if (user) canWrite = await user.can('data.write'); } catch (e) { /* */ }
   try { if (user) admin = await user.canEdit(); } catch (e) { /* */ }
   P.admin = typeof admin === 'boolean' ? admin : null;
   const ok = await initShared(db, canWrite);
-  if (ok) { simSync(); ensureIdentity(); requestRender(); } else ensureIdentity();
+  P.ready = true;
+  if (ok) { simSync(); requestRender(); }
+  ensureLogin();
 }
 
 function boot() {
   loadLocal(); loadUi();
   if (!VIEWS[ui.view]) ui.view = 'overview';
+  if (!memberById(ui.auth)) ui.auth = '';
   if (!memberById(ui.me)) ui.me = 'boss';
+  if (!ui.auth) ui.me = 'boss'; else if (ui.auth !== 'boss') ui.me = ui.auth;
   if (!allowedViews().includes(ui.view)) ui.view = 'overview';
   applyHash();
   setHash(viewHash());
   doRender({ all: true });
   simSync();
-  if (!ui.meChosen) setTimeout(ensureIdentity, 500);
+  renderLogin();
   connectShared();
   window.addEventListener('beforeunload', () => flush());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });

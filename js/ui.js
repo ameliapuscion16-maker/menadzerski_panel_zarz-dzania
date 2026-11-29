@@ -2,11 +2,11 @@
 /* Menedżerski Panel Zarządzania — wspólne elementy interfejsu: stan widoku, okna, dymki, powiadomienia, zdarzenia */
 
 const ui = {
-  view: 'overview', me: 'boss', meChosen: false, navOpen: false,
+  view: 'overview', me: 'boss', auth: '', navOpen: false,
   tf: { q: '', status: '', member: '', due: '', label: '', phase: '', period: 'now', group: 'status', collapsed: {}, open: false },
   cardId: null, meetingId: null, strategyTab: 'pestel', calMonth: null, plannerMode: 'month', focus: null,
 };
-const PERSIST = ['view', 'me', 'meChosen', 'plannerMode', 'strategyTab'];
+const PERSIST = ['view', 'me', 'auth', 'plannerMode', 'strategyTab'];
 function loadUi() {
   try {
     const j = JSON.parse(lsGet(LS_UI) || '{}');

@@ -1,7 +1,7 @@
 'use strict';
 /* Menedżerski Panel Zarządzania — Harmonogram: kalendarz, spotkania, rezerwacja sal, rekomendacja uczestników, ustalenia → zadania */
 
-const ROOMS = ['Sala A', 'Sala B', 'Online', 'Inne miejsce'];
+const ROOMS = ['Sala A', 'Sala B', 'Online', 'Gabinet szefa', 'Inne miejsce'];
 const BOOKABLE = ['Sala A', 'Sala B'];
 const plShow = { meet: true, cards: true };
 const isNarrow = () => window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
@@ -176,7 +176,7 @@ function meetingModalHTML() {
     return `<li class="pr ${sel ? 'sel' : ''}"><label class="pr-main"><input type="checkbox" data-chg="mt-part" value="${r.id}" ${sel ? 'checked' : ''} aria-label="${esc(mem.name)}">${avatar(r.id)}<span class="pr-n"><b>${esc(mem.name)}</b><small>${esc(mem.role || '')}</small></span></label>
       <div class="pr-why">${r.rec ? '<span class="tag tag-acc">Rekomendowany</span>' : ''}${r.reasons.length ? r.reasons.map((x) => `<span class="why ${x.w < 0 ? 'neg' : ''}" title="Waga reguły: ${x.w > 0 ? '+' : ''}${x.w}">${x.w > 0 ? '+' : ''}${x.w} · ${esc(x.t)}</span>`).join('') : '<span class="muted">brak powiązań z tematem</span>'}</div>
       <span class="pr-score" title="Suma wag reguł" aria-label="Wynik ${r.score}">${r.score}</span></li>`;
-  }).join('');
+  }).join('') + (() => { const sel = (m.participants || []).includes('boss'); return `<li class="pr ${sel ? 'sel' : ''}"><label class="pr-main"><input type="checkbox" data-chg="mt-part" value="boss" ${sel ? 'checked' : ''} aria-label="Szef">${avatar('boss')}<span class="pr-n"><b>Szef</b><small>Kierownictwo · nadzór nad zespołem</small></span></label><div class="pr-why"><span class="muted">uczestnik nadzorczy, zapraszany ręcznie</span></div></li>`; })();
 
   const items = (m.items || []).map((it) => {
     const card = it.cardId && S.cards[it.cardId];
@@ -201,7 +201,7 @@ function meetingModalHTML() {
         <label class="fld"><span>Początek</span><input type="time" value="${m.start}" data-chg="mt-f" data-f="start"></label>
         <label class="fld"><span>Koniec</span><input type="time" value="${m.end}" data-chg="mt-f" data-f="end"></label>
         <label class="fld"><span>Miejsce / sala</span><select data-chg="mt-f" data-f="room">${ROOMS.map((r) => `<option ${m.room === r ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
-        <label class="fld"><span>Organizator</span><select data-chg="mt-f" data-f="organizer">${members().map((x) => `<option value="${x.id}" ${m.organizer === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+        <label class="fld"><span>Organizator</span><select data-chg="mt-f" data-f="organizer">${[BOSS, ...members()].map((x) => `<option value="${x.id}" ${m.organizer === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
       </div>
       ${warns.join('')}
       ${b && (b.labels || []).length ? `<div class="fld"><span>Temat spotkania (obszary zadań używane przez rekomendację)</span><div class="row gap wrap">${b.labels.map((l) => `<label class="chk pill"><input type="checkbox" data-chg="mt-topic" value="${l.id}" ${(m.topicLabels || []).includes(l.id) ? 'checked' : ''}><span class="area lbl-${l.color} wide">${esc(l.name)}</span></label>`).join('')}</div></div>` : ''}
@@ -237,7 +237,7 @@ C['mt-topic'] = (el) => { const m = curMeeting(); m.topicLabels = m.topicLabels 
 C['mt-part'] = (el) => { const m = curMeeting(); m.participants = m.participants || []; toggleIn(m.participants, el.value); commit(); };
 A['mt-apply-rec'] = () => {
   const m = curMeeting(); const ids = recommend(m).filter((r) => r.rec).map((r) => r.id);
-  m.participants = [...new Set([m.organizer, ...ids])]; commit(); toast('Zastosowano rekomendację. Możesz ją ręcznie zmienić.');
+  m.participants = [...new Set([m.organizer, ...ids, ...((m.participants || []).includes('boss') ? ['boss'] : [])])]; commit(); toast('Zastosowano rekomendację. Możesz ją ręcznie zmienić.');
 };
 A['mt-status'] = () => { const m = curMeeting(); m.status = m.status === 'done' ? 'planned' : 'done'; commit(); };
 A['mt-del'] = (el) => {

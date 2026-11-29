@@ -32,6 +32,12 @@ function simMeeting(mid, items) {
   items.forEach((it) => m.items.push({ cardId: null, ...it })); return items.length;
 }
 const nm = (id) => (memberById(id) || {}).name || '';
+/* zamyka najbliższe otwarte zadanie z serii (np. cotygodniowy nadzór Szefa); kolejne wystąpienie powstaje samo */
+function simSeriesDone(sid, by, text) {
+  const c = sortBy(Object.values(S.cards).filter((x) => x.series && x.series.id === sid && !x.hist && isTask(x) && !isCardClosed(x)), (x) => x.due || '')[0];
+  if (!c) return null;
+  simMove(c.id, 'done', by); if (text) simSay(c.id, by, text); return c;
+}
 
 /* ---------- scenariusz: kolejne dni robocze ---------- */
 const SIM_SCRIPT = {
@@ -55,6 +61,8 @@ const SIM_SCRIPT = {
     () => simSay('c_shell', 'm_tz', 'Zarządca stacji zgodził się na wizyty po godz. 20:00. Czekam na pisemne potwierdzenie.') && 'Stacja Shell: zarządca zgodził się na wizyty wieczorne.',
   ],
   '2026-11-20': [
+    () => simSeriesDone('nadzor-tyg', 'boss', 'Obciążenie zespołu przejrzane. Tomasz ma najwięcej zadań: omówić na rozmowie 1:1.') && 'Szef: tygodniowy przegląd obciążenia zespołu zakończony.',
+    () => simSeriesDone('kontrola-rap', 'boss', 'Próbka 3 raportów sprawdzona. Do poprawy strona z rekomendacjami w raporcie Dino.') && 'Szef: kontrola jakości raportów zakończona, jedna uwaga do autora.',
     () => { const k = simTick('c_costa', /raport/i, 2); if (k) { simMove('c_costa', 'done', 'm_ek'); simSay('c_costa', 'm_ek', 'Raport przekazany. Klient potwierdził odbiór.'); simKpi('k2', 4.7); simKpi('k3', 71); } return k ? 'Costa Coffee: raport dostarczony w terminie. Ocena klientów wzrosła do 4,7.' : null; },
     () => { const k = simTick('c_maxizoo', /raport/i, 3); if (k) { simMove('c_maxizoo', 'done', 'm_ml'); simSay('c_maxizoo', 'm_ml', 'Raport przekazany klientowi.'); simKpi('k3', 75); } return k ? 'Maxi Zoo: raport dostarczony w terminie.' : null; },
     () => { const a = simTick('c_hebe', /wizyty/i, 3); const b = simTick('c_hebe', /raport/i, 1); if (a) simSay('c_hebe', 'm_tz', 'Wszystkie wizyty wykonane. Raport w przygotowaniu, nadal po terminie.'); return a ? 'Hebe: wizyty zakończone, raport nadal po terminie.' : null; },
@@ -68,6 +76,7 @@ const SIM_SCRIPT = {
     () => simExpense('Dojazdy i paliwo: tydzień 4', 4940) && 'Wydatek: Dojazdy i paliwo, 4 940 zł.',
   ],
   '2026-11-24': [
+    () => { const k = simTick('bn03', /rozmowy/i, 3); if (k) { simMove('bn03', 'done', 'boss'); simSay('bn03', 'boss', 'Rozmowy 1:1 zakończone. Tomasz i Ewa potrzebują wsparcia przy fali 2, stąd decyzja o rekrutacji.'); } return k ? 'Szef: rozmowy 1:1 z zespołem zakończone, obciążenie Tomasza i Ewy wymaga wsparcia.' : null; },
     () => { const k = simTick('c_carrefour', /wizyty/i, 3); return k ? 'Carrefour: wykonano kolejne 3 wizyty (4 z 5).' : null; },
     () => simAsk('c_kakadu', 'm_ek', 'Kakadu Zoo prosi o raport również w wersji angielskiej. Czy zatwierdzasz tłumaczenie (ok. 2 400 zł)?') && 'Nowa prośba o decyzję: Kakadu Zoo, tłumaczenie raportu na EN.',
     () => { const r = simRisk('r2', 5, 4); return r ? `Black Friday za 3 dni: ryzyko ${r}.` : null; },
@@ -86,6 +95,8 @@ const SIM_SCRIPT = {
     () => simSay('t_rekrut', 'm_kw', 'Wpłynęło 14 zgłoszeń. Czekam na decyzję o stawce, żeby zamknąć nabór.') && 'Rekrutacja audytorów: 14 zgłoszeń, nabór czeka na decyzję szefa.',
   ],
   '2026-11-27': [
+    () => simSeriesDone('nadzor-tyg', 'boss', 'Zadania po terminie: aplikacja terenowa, NDA i kontrola jakości. Zespół ma plan nadrobienia.') && 'Szef: przegląd obciążenia zespołu zakończony, cztery zadania po terminie.',
+    () => simSeriesDone('kontrola-rap', 'boss', 'Raporty Carrefour i Auchan Supermarket bez uwag.') && 'Szef: kontrola jakości raportów zakończona bez uwag.',
     () => { const k = simTick('c_carrefour', /raport/i, 1); if (k) { simMove('c_carrefour', 'done', 'm_ek'); simSay('c_carrefour', 'm_ek', 'Raport przekazany klientowi z dniem opóźnienia.'); simKpi('k3', 74); } return k ? 'Carrefour: raport dostarczony z jednodniowym opóźnieniem.' : null; },
     () => { const k = simTick('c_auchansm', /raport/i, 3); if (k) { simMove('c_auchansm', 'done', 'm_tz'); simSay('c_auchansm', 'm_tz', 'Raport dostarczony w terminie.'); simKpi('k3', 75); } return k ? 'Auchan Supermarket: raport dostarczony w terminie.' : null; },
     () => { const r = simRisk('r2', 3, 4); return r ? `Black Friday minął bez większych zakłóceń: ryzyko ${r}.` : null; },
@@ -96,10 +107,13 @@ const SIM_SCRIPT = {
     () => simAsk('c_aquael', 'm_ek', 'Aquael oferuje 5 dodatkowych placówek za dopłatą (ok. 6 500 zł). Czy rozszerzamy zakres zlecenia?') && 'Nowa prośba o decyzję: Aquael, rozszerzenie zakresu o 5 placówek.',
   ],
   '2026-12-01': [
+    () => { const k = simTick('bn04', /wydatki/i, 1); if (k) { simMove('bn04', 'progress', 'boss'); simSay('bn04', 'boss', 'Wydatki wyprzedzają harmonogram o ok. 10 pp. Sprawdzam prognozę do końca badania.'); } return k ? 'Szef: przegląd budżetu rozpoczęty, wydatki wyprzedzają harmonogram.' : null; },
     () => { const k = simTick('c_auchan', /przygot/i, 2); if (k) simSay('c_auchan', 'm_tz', 'Przygotowanie zamknięte. Wizyty ruszają po decyzji o formacie zlecenia.'); return k ? 'Auchan: przygotowanie zakończone, czeka na decyzję szefa.' : null; },
     () => simExpense('Dojazdy i paliwo: tydzień 5', 5100) && 'Wydatek: Dojazdy i paliwo, 5 100 zł.',
   ],
   '2026-12-02': [
+    () => { simTick('bn04', /prognoza|decyzje/i, 2); const c = simMove('bn04', 'done', 'boss'); if (c) simSay('bn04', 'boss', 'Prognoza mieści się w budżecie 148 000 zł przy wstrzymaniu dopłat poza zakresem.'); return c ? 'Szef: przegląd budżetu zakończony, prognoza mieści się w budżecie.' : null; },
+    () => { simTick('bn07', /./, 3); if (simMove('bn07', 'done', 'boss')) { simSay('bn07', 'boss', 'Rozszerzenia opłacalne tylko przy dopłacie klienta. Odpowiedź przygotowana.'); return 'Szef: analiza opłacalności rozszerzeń zakresu zakończona.'; } return null; },
     () => { const k = simTick('c_kakadu', /przygot/i, 3); if (k) { simMove('c_kakadu', 'progress', 'm_ek'); simSay('c_kakadu', 'm_ek', 'Przygotowanie gotowe. Zaczynamy wizyty w pierwszych placówkach.'); } return k ? 'Kakadu Zoo: zlecenie ruszyło (przygotowanie 4 z 4).' : null; },
     () => { const r = simRisk('r5', 4, 4); return r ? `Rekrutacja audytorów stoi: ryzyko ${r}.` : null; },
   ],
@@ -108,6 +122,8 @@ const SIM_SCRIPT = {
     () => { simTick('c_mediaexpert', /przygot/i, 1); const k = simTick('c_mediaexpert', /wizyty/i, 2); return k ? 'Media Expert: wykonano pierwsze 2 wizyty.' : null; },
   ],
   '2026-12-04': [
+    () => simSeriesDone('nadzor-tyg', 'boss', 'Obciążenie wyrównane po rekrutacji. Brak zadań bez właściciela.') && 'Szef: przegląd obciążenia zespołu zakończony.',
+    () => simSeriesDone('kontrola-rap', 'boss', 'Próbka raportów bez uwag.') && 'Szef: kontrola jakości raportów zakończona bez uwag.',
     () => { const k = simTick('c_kakadu', /wizyty/i, 2); return k ? 'Kakadu Zoo: wykonano 2 pierwsze wizyty.' : null; },
     () => { const k = simTick('c_moya', /przygot/i, 2); if (k) simMove('c_moya', 'progress', 'm_ml'); return k ? 'Stacja Moya: przygotowanie zakończone, zlecenie ruszyło.' : null; },
   ],

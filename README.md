@@ -8,9 +8,9 @@ Klikalny panel zarządzania projektem dla kierownika (HTML, CSS, JavaScript, bez
 
 Wszystkie dane są **wymyślone**: pięć fikcyjnych osób, fikcyjne wyniki i zdarzenia. Scenariusz: agencja badawcza realizuje „Badanie logistyki w sieciach handlowych” dla 21 zleceń z listy klientów (plik Excel „zlecenia_badania_logistyka”: 22 wiersze, po oczyszczeniu 21 unikalnych sieci). Nazwy sieci pochodzą z tego pliku i służą wyłącznie jako przykład; opisane wyniki i problemy nie dotyczą rzeczywistych firm.
 
-Projekt ma też **historię od stycznia 2026** (35 zakończonych zadań z wcześniejszych etapów, spotkania, wydatki, zamknięte ryzyka, pomiary wskaźników) oraz **plan na kolejne 3 miesiące** (20 zadań i spotkań na grudzień 2026 – luty 2027, część cykliczna: przegląd tygodniowy, przegląd rejestru ryzyk co 2 tygodnie, raport miesięczny, przegląd kwartalny).
+Projekt ma też **historię od stycznia 2026** (35 zakończonych zadań z wcześniejszych etapów, spotkania, wydatki, zamknięte ryzyka, pomiary wskaźników), **bogaty kalendarz** (ponad 330 spotkań od stycznia 2026 do lutego 2027: przeglądy tygodniowe, codzienne stand-upy w trakcie badania, rozmowy z klientami dla każdej z 21 sieci, debriefingi, szkolenia, rekrutacja, rozmowy 1:1 Szefa z zespołem) oraz **plan na kolejne 3 miesiące** (20 zadań i spotkań na grudzień 2026 – luty 2027, część cykliczna: przegląd tygodniowy, przegląd rejestru ryzyk co 2 tygodnie, raport miesięczny, przegląd kwartalny).
 
-**Dzień w panelu.** Domyślnie panel pokazuje **dzisiejszą datę**. Przycisk „Dzień w panelu” w menu bocznym pozwala przenieść się na dowolny inny dzień (poprzedni/następny dzień roboczy albo wybrana data, także wcześniejsza), a stamtąd wrócić do dzisiaj. Terminy, alerty, harmonogram, budżet i wskaźniki przeliczają się dla wybranego dnia. Scenariusz zdarzeń (16.11–4.12: zespół odhacza wizyty i zamyka raporty, pojawiają się prośby o decyzję, rosną wydatki i ryzyka, spotkania się odbywają) dopisuje się do danych do wybranego dnia, każdy dzień tylko raz. Przesunięcie wstecz zmienia tylko datę; „Odtwórz scenariusz od 16.11” zaczyna od początku, a „Przywróć dane demonstracyjne” wraca do dzisiejszej daty. Podsumowanie na stronie Przegląd i Raport statusowy odświeżają się razem ze scenariuszem, dopóki nie zmienisz ich ręcznie.
+**Dzień w panelu.** Domyślnie panel pokazuje **dzisiejszą datę**. Przycisk „Dzień w panelu” w menu bocznym pozwala przenieść się na dowolny inny dzień (poprzedni/następny dzień roboczy albo wybrana data, także wcześniejsza), a stamtąd wrócić do dzisiaj. Terminy, alerty, harmonogram, budżet i wskaźniki przeliczają się dla wybranego dnia. Scenariusz zdarzeń (16.11–4.12: zespół i Szef odhaczają zadania, wizyty i zamyka raporty, pojawiają się prośby o decyzję, rosną wydatki i ryzyka, spotkania się odbywają) dopisuje się do danych do wybranego dnia, każdy dzień tylko raz. Przesunięcie wstecz zmienia tylko datę; „Odtwórz scenariusz od 16.11” zaczyna od początku, a „Przywróć dane demonstracyjne” wraca do dzisiejszej daty. Podsumowanie na stronie Przegląd i Raport statusowy odświeżają się razem ze scenariuszem, dopóki nie zmienisz ich ręcznie.
 
 Panel nie jest tablicą Kanban. Statusy zadań (Do zrobienia, W trakcie, Zrobione, Wstrzymane) są kolumną w tabeli, a ekran startowy odpowiada na pytania kierownika: czy projekt jest na torze, co czeka na moją decyzję, co jest zablokowane, kto jest przeciążony, ile wydaliśmy.
 
@@ -41,15 +41,16 @@ Organizator (+5), zadania z obszarów wybranych jako temat (+2 za zadanie, maks.
 - **Wspólnie**: po opublikowaniu jako artefakt Claude z włączoną bazą dane trafiają do wspólnej bazy, a zmiany widać na żywo u wszystkich osób z uprawnieniem edycji. Każda encja to osobny dokument, więc równoległe edycje różnych zadań nie nadpisują się.
 - Eksport i import: „Dane i ustawienia” w lewym dolnym rogu.
 
-## Role i widok osoby
+## Logowanie, role i widok osoby
 
-Brak logowania. Przy pierwszym otwarciu panel pyta, kim jesteś („Szef” albo jedna z pięciu osób zespołu); wybór zapamiętuje przeglądarka, a zmienisz go w lewym dolnym rogu.
+Panel zaczyna od ekranu logowania: wybierasz osobę („Szef” albo jedną z pięciu osób zespołu) i wpisujesz jej hasło. **W danych demonstracyjnych hasło każdej osoby to `1234`** (ekran logowania podpowiada je, dopóki osoba nie ustawi własnego). Zalogowanie jest zapamiętywane w przeglądarce do momentu wylogowania (menu konta w lewym dolnym rogu).
 
-- **Szef** widzi cały projekt: przegląd, decyzje, wszystkie zadania, zespół, ryzyka, budżet, karty wyników i raporty. Tylko Szef zmienia „Dzień w panelu”, importuje i eksportuje dane i zatwierdza decyzje.
-- **Osoba z zespołu** widzi tylko swoje sprawy: „Mój przegląd” (swoje zadania wg pilności, terminy, spotkania, prośby o decyzję i ryzyka, za które odpowiada), „Moje zadania” (bez zadań innych osób), „Mój harmonogram” (tylko spotkania z jej udziałem i terminy jej zadań) i Kartę projektu. Cudze zadania nie otwierają się, a widoki Szefa przekierowują do przeglądu. Z poziomu zadania osoba prosi Szefa o decyzję i widzi jej wynik.
-- W trybie wspólnym (artefakt Claude) opcja „Szef” jest dostępna tylko dla właściciela i redaktorów panelu; pozostali użytkownicy wybierają swoją osobę.
+- **Konto:** zmiana własnego hasła (min. 4 znaki, wymaga starego), wylogowanie, a dla Szefa „Podgląd widoku osoby” (zobacz panel oczami wybranej osoby bez jej hasła). Szef może też zresetować hasło osoby do `1234` na ekranie Zespół. Po 5 błędnych próbach logowanie blokuje się na 30 s.
+- **Szef** widzi cały projekt: przegląd, decyzje, wszystkie zadania, zespół, ryzyka, budżet, karty wyników i raporty. Tylko Szef zmienia „Dzień w panelu”, importuje i eksportuje dane i zatwierdza decyzje. Szef ma własne **zadania nadzorcze** (cotygodniowy przegląd obciążenia zespołu, kontrola jakości raportów, przegląd budżetu, oceny okresowe) i **rozmowy 1:1 z każdą osobą**, widoczne w kalendarzu i na ekranie Zespół.
+- **Osoba z zespołu** widzi tylko swoje sprawy: „Mój przegląd” (zadania wg pilności, terminy, spotkania, prośby o decyzję, ryzyka), „Moje zadania” (bez zadań innych osób), „Mój harmonogram” (spotkania z jej udziałem, w tym rozmowy 1:1 z Szefem, i terminy jej zadań) i Kartę projektu. Cudze zadania się nie otwierają, a widoki Szefa przekierowują do przeglądu.
+- W trybie wspólnym (artefakt Claude) konto Szefa jest dostępne tylko dla właściciela i redaktorów panelu.
 
-To rozdzielenie dotyczy tego, co panel **pokazuje**. Wszyscy użytkownicy pracują na jednej wspólnej bazie, a tożsamość osoby z zespołu jest wybierana ręcznie (prototyp bez logowania), więc nie jest to zabezpieczenie przed odczytem danych.
+Hasła są zapisywane w danych jako skrót SHA-256 z solą, nigdy jawnie. To jednak **bramka dostępu dla prototypu, a nie pełne zabezpieczenie**: wszystkie dane są wspólne, wczytuje je przeglądarka każdego, kto ma dostęp do panelu (także skróty haseł), a czterocyfrowe hasło da się złamać metodą prób. Do prawdziwej ochrony potrzebne są logowanie po stronie serwera i osobne dane dla każdej osoby.
 
 ## Struktura
 
@@ -71,6 +72,7 @@ js/decisions.js   Do decyzji i sygnały ostrzegawcze
 js/team.js        Zespół i Karta projektu
 js/history.js     Historia i plan: oś roku, wykresy miesięczne, trend wskaźników
 js/mine.js        Mój przegląd: widok osoby z zespołu (tylko własne sprawy)
+js/auth.js        logowanie hasłem, konto, zmiana i reset hasła
 js/analysis.js    ryzyka, PESTEL, SWOT, karta wyników, raport, plan, budżet
 js/app.js         start, menu boczne, nawigacja
 tools/build.py    buduje dist/panel.html i dist/artifact.html
