@@ -3,7 +3,7 @@
    Scenariusz: agencja badawcza realizuje „Badanie logistyki w sieciach handlowych” dla 21 zleceń z listy klientów
    (plik Excel „zlecenia_badania_logistyka”: 22 wiersze, po oczyszczeniu 21 unikalnych sieci). Osoby i wyniki są zmyślone. */
 
-const SEED_VERSION = 4;
+const SEED_VERSION = 5;
 const DEMO_START = '2026-11-16'; // poniedziałek rano: początek dnia demonstracyjnego
 
 const LABEL_COLORS = {
@@ -525,7 +525,7 @@ function makeSeed() {
     if (l.tone === 'done' && !c.closedAt) c.closedAt = (c.due || '2026-11-10') + 'T16:00:00';
   });
 
-  D.meta.sim = { today: DEMO_START, step: 0, log: [] };
+  D.meta.sim = { today: null, done: DEMO_START, step: 0, log: [] }; // today: null = dzień rzeczywisty; done = ostatni dzień scenariusza, który już się wydarzył
   D.meta.seeded = { v: SEED_VERSION };
   return D;
 }

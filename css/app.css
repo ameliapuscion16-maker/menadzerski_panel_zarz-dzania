@@ -495,7 +495,7 @@ select.pill { border: 0; border-radius: 14px; padding: 4px 8px; font-weight: 700
 .demo-tag { align-self: flex-start; margin: -6px 8px 6px; padding: 2px 10px; border-radius: 10px; background: rgba(255, 255, 255, .24); color: #fff; font-size: 11px; font-weight: 600; letter-spacing: .02em; }
 .sb-demo { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; margin-bottom: 2px; border: 1px solid var(--nav-line); border-radius: 10px; background: none; color: var(--nav-ink); text-align: left; }
 .sb-demo:hover { background: var(--nav-hover); color: #fff; } .sb-demo > span { flex: 1; display: flex; flex-direction: column; line-height: 1.2; } .sb-demo small { color: var(--nav-dim); font-size: 11px; } .sb-demo b { color: #fff; font-size: 13px; } .sb-demo b::first-letter { text-transform: uppercase; } .sb-go { color: var(--nav-accent); display: inline-flex; }
-.sim-day { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); margin-bottom: 8px; } .sim-day small { display: block; color: var(--ink-3); font-size: 11px; } .sim-day b { text-transform: capitalize; }
+.sim-day { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); margin-bottom: 8px; } .sim-day small { display: block; color: var(--ink-3); font-size: 11px; } .sim-day b { display: block; } .sim-day b::first-letter { text-transform: uppercase; }
 .sim-h { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-3); margin: 14px 0 6px; }
 .sim-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; } .sim-log li { display: grid; grid-template-columns: 44px 1fr; gap: 8px; align-items: start; } .sim-log small { color: var(--ink-3); font-weight: 600; padding-top: 1px; }
 .feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; } .feed li { display: flex; gap: 12px; align-items: flex-start; } .feed-b { display: flex; flex-direction: column; gap: 1px; min-width: 0; font-size: 13px; } .feed-b small { color: var(--ink-3); } .feed-b .lnk { text-align: left; font-size: 12.5px; }
@@ -557,3 +557,5 @@ details.hist-exp { margin-top: 18px; border: 1px solid var(--line); border-radiu
   .ph-cards { grid-template-columns: 1fr; } .sparks { grid-template-columns: 1fr; }
   .toolbar .seg-period { width: 100%; order: 2; }
 }
+
+.sim-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; } .sim-pick { display: flex; gap: 8px; align-items: flex-end; margin-top: 12px; } .sim-pick .fld { flex: 1; min-width: 0; margin: 0; }

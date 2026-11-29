@@ -106,7 +106,7 @@ function renderChrome() {
     <nav class="sb-nav" aria-label="Nawigacja główna">${NAV.map((g) => `<div class="sb-group"><h2>${g.group}</h2>${g.items.map((k) => `<button class="sb-i ${ui.view === k ? 'on' : ''}" data-act="nav" data-v="${k}" aria-current="${ui.view === k ? 'page' : 'false'}">${ico(VIEWS[k].icon)}<span>${VIEWS[k].label}</span>${navBadge(k)}</button>`).join('')}</div>`).join('')}</nav>
     <div class="sb-foot">
       <button class="sb-sync sync-${P.state}" data-act="share-open" title="${esc(sy[2])}">${ico(sy[0])}<span>${sy[1]}</span></button>
-      <button class="sb-demo" data-act="sim-open" aria-label="Symulacja dni pracy">${ico('calendar')}<span><small>Dzień w panelu</small><b>${esc(fmtDow(todayStr()))} ${esc(fmtShort(todayStr()))}</b></span><i class="sb-go">${ico('arrow')}</i></button>
+      <button class="sb-demo" data-act="sim-open" aria-label="Symulacja dni pracy">${ico('calendar')}<span><small>Dzień w panelu · ${simManual() ? 'ręcznie' : 'dziś'}</small><b>${esc(fmtDow(todayStr()))} ${esc(fmtShort(todayStr()))}</b></span><i class="sb-go">${ico('arrow')}</i></button>
       <button class="sb-i" data-act="settings-open">${ico('sliders')}<span>Dane i ustawienia</span></button>
       <button class="sb-me" data-act="me-open" aria-label="Pracujesz jako ${esc(me.name)}. Zmień.">${avatar(me.id, 'sm')}<span><b>${esc(me.name)}</b><small>${me.id === 'boss' ? 'widok kierownika' : 'członek zespołu'}</small></span>${ico('chevd')}</button>
     </div>`;
@@ -174,7 +174,7 @@ async function connectShared() {
   if (!db) return;
   try { if (user) canWrite = await user.can('data.write'); } catch (e) { /* */ }
   const ok = await initShared(db, canWrite);
-  if (ok) requestRender();
+  if (ok) { simSync(); requestRender(); }
 }
 
 function boot() {
@@ -184,6 +184,7 @@ function boot() {
   applyHash();
   setHash(viewHash());
   doRender({ all: true });
+  simSync();
   if (!ui.meChosen) { setTimeout(() => { if (!modal.render) toast(isNarrow() ? 'Pracujesz jako Szef. Imię zmienisz w menu „Więcej”.' : 'Pracujesz jako Szef. Zespół wybiera swoje imię w lewym dolnym rogu.', { action: 'Zmień', onAction: () => { const el = $('.sb-me'); if (el) el.click(); }, ms: 6000 }); ui.meChosen = true; saveUi(); }, 1400); }
   connectShared();
   window.addEventListener('beforeunload', () => flush());

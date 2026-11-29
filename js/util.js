@@ -22,8 +22,10 @@ function canon(v) {
 /* ---------- daty ---------- */
 const pad = (n) => String(n).padStart(2, '0');
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-/* „dziś” w panelu: dzień demonstracyjny zapisany w danych (przesuwany symulacją) albo data rzeczywista */
-const todayStr = () => (typeof S !== 'undefined' && S && S.meta && S.meta.sim && S.meta.sim.today) || ymd(new Date());
+/* „dziś” w panelu: domyślnie data rzeczywista; jeśli użytkownik ustawił inny dzień, jest on zapisany w danych (meta.sim.today).
+   SIM_NOW to dzień, w którym właśnie „dzieje się” zdarzenie scenariusza (dopisywane wstecz do wybranej daty). */
+let SIM_NOW = null;
+const todayStr = () => SIM_NOW || (typeof S !== 'undefined' && S && S.meta && S.meta.sim && S.meta.sim.today) || ymd(new Date());
 const nowIso = () => `${todayStr()}T${new Date().toTimeString().slice(0, 8)}`;
 const parseYmd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
