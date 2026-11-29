@@ -196,6 +196,7 @@ const simStepDay = (dir) => { let d = addDays(todayStr(), dir); while (dowIdx(d)
 
 /* ---------- sterowanie w menu bocznym ---------- */
 A['sim-open'] = (el) => {
+  if (!isBoss()) return; // zegar panelu jest wspólny dla wszystkich, zmienia go tylko Szef
   if (pop.anchor === el) { closePop(); return; }
   openPop(el, () => {
     const sim = simState(); const t = todayStr(); const manual = simManual();
@@ -237,8 +238,7 @@ function recentActivity(n) {
   for (const l of (S.meta.sim && S.meta.sim.log) || []) items.push({ ts: l.ts, by: null, text: l.text, kind: 'sim' });
   return sortBy(items, (i) => i.ts).reverse().slice(0, n);
 }
-function activityHTML(n = 8) {
-  const rows = recentActivity(n);
+function activityHTML(n = 8, rows = recentActivity(n)) {
   if (!rows.length) return '<div class="empty-note">Brak aktywności.</div>';
   return `<ul class="feed">${rows.map((x) => `<li>${x.by ? avatar(x.by, 'sm') : `<span class="feed-ic">${ico('zap')}</span>`}<div class="feed-b">${x.kind === 'sim' ? `<span>${esc(x.text)}</span>` : `<span><b>${esc(firstName(x.by))}</b> ${x.kind === 'event' ? esc(x.text) : `skomentował(a): ${esc(x.text.length > 120 ? x.text.slice(0, 117) + '…' : x.text)}`}</span>${x.title ? `<button class="lnk" data-act="open-card" data-card="${x.cardId}">${esc(x.title)}</button>` : ''}`}<small>${relTime(x.ts)}</small></div></li>`).join('')}</ul>`;
 }

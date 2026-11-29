@@ -559,3 +559,20 @@ details.hist-exp { margin-top: 18px; border: 1px solid var(--line); border-radiu
 }
 
 .sim-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; } .sim-pick { display: flex; gap: 8px; align-items: flex-end; margin-top: 12px; } .sim-pick .fld { flex: 1; min-width: 0; margin: 0; }
+
+/* ---------- widok osoby z zespołu i wybór tożsamości ---------- */
+.tiles-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .tiles-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .tiles-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+small.block { display: block; margin-top: 2px; }
+.sb-demo.ro { cursor: default; } .sb-demo.ro:hover { background: none; }
+.row-pick.off { opacity: .55; }
+.who-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.who { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); text-align: left; color: var(--ink); min-width: 0; transition: border-color .15s, background .15s, box-shadow .15s; }
+.who:hover:not(:disabled) { border-color: var(--accent-line); background: var(--accent-soft); box-shadow: 0 6px 18px -12px var(--accent); }
+.who:disabled { opacity: .5; cursor: not-allowed; }
+.who > span { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; } .who b { font-size: 15px; } .who small { color: var(--ink-3); font-size: 12px; }
+.who.boss { grid-column: 1 / -1; background: var(--accent-soft); border-color: var(--accent-line); }
+.av.md { width: 40px; height: 40px; font-size: 14px; flex: none; }
+.modal-who { max-width: 560px; }
+@media (max-width: 560px) { .who-grid { grid-template-columns: 1fr; } }

@@ -41,9 +41,15 @@ Organizator (+5), zadania z obszarów wybranych jako temat (+2 za zadanie, maks.
 - **Wspólnie**: po opublikowaniu jako artefakt Claude z włączoną bazą dane trafiają do wspólnej bazy, a zmiany widać na żywo u wszystkich osób z uprawnieniem edycji. Każda encja to osobny dokument, więc równoległe edycje różnych zadań nie nadpisują się.
 - Eksport i import: „Dane i ustawienia” w lewym dolnym rogu.
 
-## Role
+## Role i widok osoby
 
-Brak logowania. W lewym dolnym rogu wybierasz, kim jesteś: „Szef” lub członek zespołu. Decyzje zatwierdza „Szef”; zespół zgłasza prośby z poziomu zadania.
+Brak logowania. Przy pierwszym otwarciu panel pyta, kim jesteś („Szef” albo jedna z pięciu osób zespołu); wybór zapamiętuje przeglądarka, a zmienisz go w lewym dolnym rogu.
+
+- **Szef** widzi cały projekt: przegląd, decyzje, wszystkie zadania, zespół, ryzyka, budżet, karty wyników i raporty. Tylko Szef zmienia „Dzień w panelu”, importuje i eksportuje dane i zatwierdza decyzje.
+- **Osoba z zespołu** widzi tylko swoje sprawy: „Mój przegląd” (swoje zadania wg pilności, terminy, spotkania, prośby o decyzję i ryzyka, za które odpowiada), „Moje zadania” (bez zadań innych osób), „Mój harmonogram” (tylko spotkania z jej udziałem i terminy jej zadań) i Kartę projektu. Cudze zadania nie otwierają się, a widoki Szefa przekierowują do przeglądu. Z poziomu zadania osoba prosi Szefa o decyzję i widzi jej wynik.
+- W trybie wspólnym (artefakt Claude) opcja „Szef” jest dostępna tylko dla właściciela i redaktorów panelu; pozostali użytkownicy wybierają swoją osobę.
+
+To rozdzielenie dotyczy tego, co panel **pokazuje**. Wszyscy użytkownicy pracują na jednej wspólnej bazie, a tożsamość osoby z zespołu jest wybierana ręcznie (prototyp bez logowania), więc nie jest to zabezpieczenie przed odczytem danych.
 
 ## Struktura
 
@@ -64,6 +70,7 @@ js/overview.js    ekran Przegląd
 js/decisions.js   Do decyzji i sygnały ostrzegawcze
 js/team.js        Zespół i Karta projektu
 js/history.js     Historia i plan: oś roku, wykresy miesięczne, trend wskaźników
+js/mine.js        Mój przegląd: widok osoby z zespołu (tylko własne sprawy)
 js/analysis.js    ryzyka, PESTEL, SWOT, karta wyników, raport, plan, budżet
 js/app.js         start, menu boczne, nawigacja
 tools/build.py    buduje dist/panel.html i dist/artifact.html

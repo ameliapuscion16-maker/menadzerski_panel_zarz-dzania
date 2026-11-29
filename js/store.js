@@ -16,7 +16,7 @@ function lsDel(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e)
 const P = {
   mode: 'local',          // 'local' | 'shared'
   state: 'local',         // 'local' | 'connecting' | 'synced' | 'saving' | 'offline' | 'readonly' | 'error'
-  db: null, saved: {}, timer: null, queue: Promise.resolve(), readOnly: false,
+  db: null, saved: {}, timer: null, queue: Promise.resolve(), readOnly: false, admin: null, // admin: czy osoba może edytować panel (null = nie wiadomo)
   onRemote: () => {}, onStatus: () => {}, onError: () => {},
 };
 
@@ -187,6 +187,16 @@ const isHoldList = (l) => !!l && l.tone === 'hold';
 const isDoneList = (l) => !!l && l.tone === 'done';
 const boardCards = () => taskCards();
 const allActiveCards = () => allTasks();
+
+/* ---------- widok zależny od osoby: Szef widzi cały projekt, osoba z zespołu tylko swoje sprawy ----------
+   Dotyczy tylko tego, co jest pokazywane w interfejsie. Zestawienia całościowe (alerty, raport, scenariusz) liczą się z pełnych danych. */
+const isBoss = () => ui.me === 'boss';
+const bossAllowed = () => P.admin !== false;
+const iAm = (c) => (c.members || []).includes(ui.me);
+const scopeCards = (arr) => (isBoss() ? arr : arr.filter(iAm));
+const myMeeting = (m) => m.organizer === ui.me || (m.participants || []).includes(ui.me);
+const scopeMeetings = (arr) => (isBoss() ? arr : arr.filter(myMeeting));
+const canSeeCard = (c) => isBoss() || !isTask(c) || iAm(c) || !!(c.decision && c.decision.by === ui.me);
 const nextPos = (arr) => (arr.length ? arr[arr.length - 1].pos + 1024 : 1024);
 const decisionsPending = () => sortBy(Object.values(S.cards).filter((c) => !c.archived && c.decision && c.decision.status === 'pending'), (c) => c.decision.asked || '');
 const decisionsResolved = () => sortBy(Object.values(S.cards).filter((c) => !c.archived && c.decision && c.decision.status !== 'pending'), (c) => c.decision.at || '').reverse();

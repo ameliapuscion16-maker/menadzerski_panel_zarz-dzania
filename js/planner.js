@@ -78,8 +78,8 @@ function renderPlannerView() {
 }
 function dayItems(day) {
   const items = [];
-  if (plShow.meet) for (const m of meetingsSorted()) if (m.date === day) items.push({ k: 'm', t: m.start, m });
-  if (plShow.cards) for (const c of allActiveCards()) if (c.due === day) items.push({ k: 'c', t: '99:99', c });
+  if (plShow.meet) for (const m of scopeMeetings(meetingsSorted())) if (m.date === day) items.push({ k: 'm', t: m.start, m });
+  if (plShow.cards) for (const c of scopeCards(allActiveCards())) if (c.due === day) items.push({ k: 'c', t: '99:99', c });
   return sortBy(items, (x) => x.t);
 }
 function itemChip(it) {
@@ -113,7 +113,7 @@ function plannerAgenda() {
 function roomsPanel() {
   const today = todayStr(); const now = new Date(); const nm = now.getHours() * 60 + now.getMinutes();
   const rows = BOOKABLE.map((r) => {
-    const ms = meetingsSorted().filter((m) => m.date === today && m.room === r);
+    const ms = scopeMeetings(meetingsSorted()).filter((m) => m.date === today && m.room === r);
     const cur = ms.find((m) => timeToMin(m.start) <= nm && nm < timeToMin(m.end));
     const next = ms.find((m) => timeToMin(m.start) > nm);
     const st = cur ? `<span class="tag tag-bad">Zajęta do ${cur.end}</span>` : `<span class="tag tag-ok">Dostępna</span>`;
@@ -123,7 +123,7 @@ function roomsPanel() {
 }
 function upcomingPanel() {
   const today = todayStr();
-  const up = meetingsSorted().filter((m) => m.date >= today && m.status !== 'done').slice(0, 5);
+  const up = scopeMeetings(meetingsSorted()).filter((m) => m.date >= today && m.status !== 'done').slice(0, 5);
   return `<section class="side-card"><h3>Najbliższe spotkania</h3>${up.length ? up.map((m) => `<button class="up-row" data-act="open-meeting" data-id="${m.id}"><span class="up-d"><b>${parseYmd(m.date).getDate()}</b><small>${MON_SHORT[parseYmd(m.date).getMonth()]}</small></span><span class="ag-t"><b>${esc(m.title)}</b><small>${m.start}–${m.end} · ${esc(m.room)}</small></span></button>`).join('') : '<p class="muted">Brak zaplanowanych spotkań.</p>'}</section>`;
 }
 

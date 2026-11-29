@@ -9,6 +9,7 @@ let askOpen = false;
 
 function openCard(id) {
   if (!S.cards[id]) return;
+  if (!canSeeCard(S.cards[id])) { toast('To zadanie należy do innej osoby.'); return; }
   ui.cardId = id; descEditing = false; descDraft = null; commentDraft = ''; askDraft = ''; askOpen = false;
   openModal(cardModalHTML, 'modal-card drawer');
 }
