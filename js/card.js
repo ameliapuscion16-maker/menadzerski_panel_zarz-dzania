@@ -42,6 +42,7 @@ function cardModalHTML() {
   if (!c) { setTimeout(closeModal, 0); return ''; }
   const meet = c.source && S.meetings[c.source.meetingId];
   const list = S.lists[c.listId];
+  const ph = (S.meta.phases || []).find((p) => p.id === c.phase);
   const kindNote = c.stage ? `Etap ${c.stage}` : list && list.kind === 'brief' ? 'Założenia projektu' : list && list.kind === 'cost' ? 'Kosztorys' : 'Zadanie';
   const isTaskCard = isTask(c);
   const desc = descEditing
@@ -71,10 +72,11 @@ function cardModalHTML() {
     <header class="m-head">
       <div class="m-title-wrap"><textarea id="card-title" class="m-title" rows="1" maxlength="300" data-blur="card-title" data-enter="card-title" aria-label="Tytuł zadania">${esc(c.title)}</textarea></div>
       <button class="icon-btn" data-act="close-modal" aria-label="Zamknij">${ico('x')}</button>
-      <p class="m-sub">${kindNote}${isTaskCard && isCardClosed(c) ? ' · <span class="tag tag-ok">zakończone</span>' : ''}${meet ? ` · z ustalenia: <button class="lnk" data-act="open-meeting" data-id="${meet.id}">${esc(meet.title)}</button>` : ''}</p>
+      <p class="m-sub">${kindNote}${ph ? ` · faza: ${esc(ph.name)}` : ''}${c.closedAt && isCardClosed(c) ? ` · zakończono ${fmtShort(c.closedAt.slice(0, 10))}` : ''}${isTaskCard && isCardClosed(c) ? ' · <span class="tag tag-ok">zakończone</span>' : ''}${meet ? ` · z ustalenia: <button class="lnk" data-act="open-meeting" data-id="${meet.id}">${esc(meet.title)}</button>` : ''}</p>
     </header>
     <div class="props">
       ${isTaskCard || c.stage ? `<div class="prop"><span class="prop-l">Status</span>${isTaskCard ? `<select class="pill tone-${cardTone(c) || 'todo'}" data-chg="card-status" aria-label="Status">${statusLists().map((l) => `<option value="${l.id}" ${l.id === c.listId ? 'selected' : ''}>${esc(l.title)}</option>`).join('')}</select>` : `<label class="chk"><input type="checkbox" data-chg="card-done" ${c.done ? 'checked' : ''}><span>Etap ukończony</span></label>`}</div>` : ''}
+      ${isTaskCard ? `<div class="prop"><span class="prop-l">Powtarzanie</span><select data-chg="card-recur" aria-label="Powtarzanie">${[['', 'Brak'], ['week', 'Co tydzień'], ['fortnight', 'Co 2 tygodnie'], ['month', 'Co miesiąc'], ['quarter', 'Co kwartał']].map(([v, t]) => `<option value="${v}" ${(c.series && c.series.rolling ? c.series.every : '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>${c.series && !c.series.rolling ? `<small class="muted">↻ ${esc(c.series.label || 'cykliczne')}, zaplanowane z góry</small>` : c.series ? '<small class="muted">Po zakończeniu powstanie kolejne</small>' : ''}</div>` : ''}
       <div class="prop"><span class="prop-l">Termin</span><div class="row gap"><input type="date" value="${c.due || ''}" data-chg="card-due" aria-label="Termin">${c.due ? `<button class="icon-btn sm" data-act="due-clear" aria-label="Usuń termin">${ico('x')}</button>` : ''}</div></div>
       <div class="prop"><span class="prop-l">Odpowiedzialni</span><div class="row gap wrap">${(c.members || []).map((id) => `<span class="mem-chip">${avatar(id, 'sm')}<span>${esc(firstName(id))}</span></span>`).join('')}<button class="icon-btn add" data-act="cp-members" aria-label="Zmień odpowiedzialnych">${ico((c.members || []).length ? 'edit' : 'plus')}</button></div></div>
       <div class="prop"><span class="prop-l">Obszar</span><div class="row gap wrap">${lbls.map((l) => `<span class="area lbl-${l.color}">${esc(l.name)}</span>`).join('')}<button class="icon-btn add" data-act="cp-labels" aria-label="Zmień obszar">${ico(lbls.length ? 'edit' : 'plus')}</button></div></div>
@@ -105,6 +107,12 @@ A['desc-cancel'] = () => { descEditing = false; descDraft = null; renderModal();
 K['desc-cancel'] = A['desc-cancel'];
 A['desc-save'] = () => { const c = curCard(); const ta = $('#card-desc'); if (c && ta) { c.desc = ta.value.trim(); touchCard(c); } descEditing = false; descDraft = null; commit(); };
 C['card-status'] = (el) => { const c = curCard(); c.prevListId = c.listId; setStatus(c, el.value); commit(); };
+C['card-recur'] = (el) => {
+  const c = curCard();
+  if (!el.value) { if (c.series && c.series.rolling) { delete c.series; logEvent(c, 'wyłączono powtarzanie zadania'); } }
+  else { c.series = { id: (c.series && c.series.id) || uid('s'), every: el.value, label: RECUR_LABEL[el.value], rolling: true }; c.spawned = false; logEvent(c, `włączono powtarzanie: ${RECUR_LABEL[el.value]}`); }
+  afterCardChange(c);
+};
 C['card-done'] = (el) => { const c = curCard(); c.done = el.checked; logEvent(c, c.done ? 'oznaczono jako ukończone' : 'cofnięto ukończenie'); afterCardChange(c); };
 C['card-due'] = (el) => { const c = curCard(); c.due = el.value || null; logEvent(c, c.due ? `ustalono termin: ${fmtLong(c.due)}` : 'usunięto termin'); afterCardChange(c); };
 A['due-clear'] = () => { const c = curCard(); c.due = null; logEvent(c, 'usunięto termin'); afterCardChange(c); };

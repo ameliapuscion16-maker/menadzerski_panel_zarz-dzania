@@ -171,18 +171,22 @@ const statusLists = () => sortBy(Object.values(S.lists).filter((l) => l.kind ===
 const listByTone = (tone) => statusLists().find((l) => l.tone === tone) || null;
 const cardsOf = (lid) => sortBy(Object.values(S.cards).filter((c) => c.listId === lid && !c.archived), (c) => c.pos);
 const isTask = (c) => !c.archived && !c.stage && !!S.lists[c.listId] && S.lists[c.listId].kind === 'status' && !S.lists[c.listId].archived;
-const taskCards = () => Object.values(S.cards).filter(isTask);
+const allTasks = () => Object.values(S.cards).filter(isTask);
+/* okres zadania: historia (hist), plan po zakończeniu bieżącego badania (termin późniejszy niż koniec projektu) albo bieżące */
+const taskPeriod = (c) => { if (c.hist) return 'past'; const e = project().end; return c.due && e && c.due > e ? 'future' : 'now'; };
+const taskCards = () => allTasks().filter((c) => taskPeriod(c) === 'now');
+const tasksOfPeriod = (p) => (p === 'all' ? allTasks() : allTasks().filter((c) => taskPeriod(c) === p));
 const stageCards = () => sortBy(Object.values(S.cards).filter((c) => !c.archived && c.stage), (c) => c.stage);
 const briefCards = () => sortBy(Object.values(S.cards).filter((c) => !c.archived && S.lists[c.listId] && S.lists[c.listId].kind === 'brief'), (c) => c.pos);
 const costCards = () => sortBy(Object.values(S.cards).filter((c) => !c.archived && S.lists[c.listId] && S.lists[c.listId].kind === 'cost'), (c) => c.pos);
 const meetingsSorted = () => sortBy(Object.values(S.meetings), (m) => m.date + ' ' + m.start);
-const risksSorted = () => sortBy(Object.values(S.risks), (r) => -(r.p * r.w) || r.code);
+const risksSorted = () => sortBy(Object.values(S.risks), (r) => (r.status === 'closed' ? 1000 : 0) - r.p * r.w);
 const labelOf = (board, id) => ((board || mainBoard() || {}).labels || []).find((l) => l.id === id);
 const cardTone = (c) => (S.lists[c.listId] || {}).tone || null;
 const isHoldList = (l) => !!l && l.tone === 'hold';
 const isDoneList = (l) => !!l && l.tone === 'done';
 const boardCards = () => taskCards();
-const allActiveCards = () => taskCards();
+const allActiveCards = () => allTasks();
 const nextPos = (arr) => (arr.length ? arr[arr.length - 1].pos + 1024 : 1024);
 const decisionsPending = () => sortBy(Object.values(S.cards).filter((c) => !c.archived && c.decision && c.decision.status === 'pending'), (c) => c.decision.asked || '');
 const decisionsResolved = () => sortBy(Object.values(S.cards).filter((c) => !c.archived && c.decision && c.decision.status !== 'pending'), (c) => c.decision.at || '').reverse();
@@ -231,8 +235,33 @@ function setStatus(card, listId, by = ui.me) {
   const from = (S.lists[card.listId] || {}).title || '—';
   card.listId = listId; card.boardId = list.boardId; card.pos = nextPos(cardsOf(listId).filter((c) => c.id !== card.id));
   card.done = list.tone === 'done';
+  card.closedAt = card.done ? nowIso() : null;
   card.updated = nowIso();
   logEvent(card, `zmieniono status: „${from}” → „${list.title}”`, by);
+  if (card.done && card.series && card.series.rolling && !card.spawned) spawnNext(card, by);
+}
+/* zadania cykliczne */
+const RECUR_LABEL = { week: 'co tydzień', fortnight: 'co 2 tygodnie', month: 'co miesiąc', quarter: 'co kwartał' };
+function recurNext(d, every) {
+  const dt = parseYmd(d);
+  if (every === 'week') dt.setDate(dt.getDate() + 7);
+  else if (every === 'fortnight') dt.setDate(dt.getDate() + 14);
+  else if (every === 'month') dt.setMonth(dt.getMonth() + 1);
+  else if (every === 'quarter') dt.setMonth(dt.getMonth() + 3);
+  return ymd(dt);
+}
+function spawnNext(card, by) {
+  const todo = listByTone('todo'); if (!todo) return;
+  let nd = recurNext(card.due || todayStr(), card.series.every);
+  while (nd <= todayStr()) nd = recurNext(nd, card.series.every);
+  const id = uid('c'); const cp = clone(card);
+  Object.assign(cp, { id, listId: todo.id, boardId: todo.boardId, pos: nextPos(cardsOf(todo.id)), due: nd, done: false, closedAt: null, spawned: false, hist: false, comments: [], created: nowIso(), updated: nowIso(), title: card.title.replace(/(\d+)\s*$/, (m, n) => String(Number(n) + 1)) });
+  delete cp.decision; delete cp.source;
+  (cp.checklists || []).forEach((cl) => { cl.id = uid('k'); cl.items.forEach((i) => { i.id = uid('ci'); i.done = false; }); });
+  S.cards[id] = cp; card.spawned = true;
+  logEvent(card, `utworzono kolejne zadanie cykliczne (termin ${fmtLong(nd)})`, by);
+  logEvent(cp, 'zadanie cykliczne: powstało po zakończeniu poprzedniego', by);
+  if (typeof toast === 'function') toast(`Powstało kolejne zadanie cykliczne na ${fmtShort(nd)}`);
 }
 function deleteCard(id) { delete S.cards[id]; for (const m of Object.values(S.meetings)) for (const it of m.items || []) if (it.cardId === id) it.cardId = null; }
 function exportJSON() { return JSON.stringify({ app: 'Menedżerski Panel Zarządzania', version: 1, exported: new Date().toISOString(), data: S }, null, 2); }

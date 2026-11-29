@@ -4,7 +4,7 @@
 const NAV = [
   { group: 'Zarządzanie', items: ['overview', 'decisions', 'tasks', 'team', 'schedule'] },
   { group: 'Kontrola', items: ['risks', 'budget', 'scorecard', 'report'] },
-  { group: 'Analiza i plan', items: ['strategy', 'plan', 'project'] },
+  { group: 'Analiza i plan', items: ['history', 'strategy', 'plan', 'project'] },
 ];
 const VIEWS = {
   overview: { hash: 'przeglad', label: 'Przegląd', icon: 'gauge', title: 'Przegląd projektu', sub: () => `Stan na ${fmtLong(todayStr())}`, render: () => renderOverviewView() },
@@ -16,6 +16,7 @@ const VIEWS = {
   budget: { hash: 'budzet', label: 'Budżet', icon: 'coin', title: 'Budżet', sub: () => 'Szacunek wobec wydatków rzeczywistych', render: () => renderBudgetView() },
   scorecard: { hash: 'wyniki', label: 'Karta wyników', icon: 'target', title: 'Karta wyników', sub: () => 'Wskaźniki projektu: cel, wartość bieżąca i stan', render: () => renderScorecardView() },
   report: { hash: 'raport', label: 'Raport statusowy', icon: 'file', title: 'Raport statusowy', sub: () => `Stan na ${fmtLong(todayStr())}`, render: () => renderReportView() },
+  history: { hash: 'historia', label: 'Historia i plan', icon: 'trend', title: 'Historia i plan', sub: () => 'Od stycznia 2026 do lutego 2027: co się wydarzyło i co zaplanowano', render: () => renderHistoryView() },
   strategy: { hash: 'analiza', label: 'PESTEL i SWOT', icon: 'layers', title: 'PESTEL i SWOT', sub: () => 'Otoczenie projektu i analiza sytuacji', render: () => renderStrategyView() },
   plan: { hash: 'plan', label: 'Plan działań', icon: 'flag', title: 'Plan działań', sub: () => 'Re-baseline 14–28 listopada 2026', render: () => renderPlanView() },
   project: { hash: 'projekt', label: 'Karta projektu', icon: 'briefcase', title: 'Karta projektu', sub: () => 'Cel, zakres MVP, zespół i założenia', render: () => renderProjectView() },

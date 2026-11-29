@@ -30,7 +30,7 @@ function attentionItems() {
     const e = kpiEval(k);
     if (e.st === 'off') items.push({ sev: 'med', ico: 'target', title: k.name, detail: `Obecnie ${e.cur}${k.unit ? ' ' + k.unit : ''}, cel ${k.mode === 'atmost' ? '≤' : '≥'} ${k.target}${k.unit ? ' ' + k.unit : ''}`, kind: 'Wskaźnik poniżej celu', btn: ['Karta wyników', 'goto-view', 'data-v="scorecard"'] });
   });
-  meetingsSorted().filter((m) => m.date <= today).forEach((m) => (m.items || []).filter((it) => !it.cardId).forEach((it) => {
+  meetingsSorted().filter((m) => m.date <= today && m.date >= (project().start || '0000')).forEach((m) => (m.items || []).filter((it) => !it.cardId).forEach((it) => {
     items.push({ sev: 'med', ico: 'calendar', title: it.text, detail: `Ustalenie ze spotkania „${m.title}” (${fmtShort(m.date)}) nie ma zadania · ${firstName(it.owner)}${it.due ? ', termin ' + fmtShort(it.due) : ''}`, kind: 'Ustalenie bez zadania', btn: ['Utwórz zadanie', 'ag-make-card', `data-m="${m.id}" data-id="${it.id}"`] });
   }));
   (S.meta.plan ? S.meta.plan.rows : []).filter((r) => !r.done && r.due && r.due < today).forEach((r) => {
@@ -41,7 +41,7 @@ function attentionItems() {
 }
 
 A['show-tasks'] = (el) => {
-  Object.assign(ui.tf, { q: '', status: '', member: el.dataset.f === 'owner' ? '_none' : '', due: el.dataset.f === 'due' ? 'none' : '', label: '' });
+  Object.assign(ui.tf, { q: '', status: '', member: el.dataset.f === 'owner' ? '_none' : '', due: el.dataset.f === 'due' ? 'none' : '', label: '', phase: '', period: 'now', group: 'status' });
   setView('tasks');
 };
 A['ag-make-card'] = (el) => {

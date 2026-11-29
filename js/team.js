@@ -20,7 +20,7 @@ function renderTeamView() {
     <div class="people">${cards}</div>
     ${orphans.length ? `<section class="panel"><h2 class="ph">${ico('warn')}Zadania bez właściciela <span class="count">${orphans.length}</span></h2><ul class="p-tasks wide">${orphans.map((c) => `<li><button data-act="open-card" data-card="${c.id}"><span class="t-text">${esc(c.title)}</span><span class="pt-r">${c.due ? `<span class="due due-${dueState(c)}">${ico('clock')}${fmtShort(c.due)}</span>` : ''}<span class="tag tag-warn">przypisz</span></span></button></li>`).join('')}</ul></section>` : ''}</div>`;
 }
-A['person-tasks'] = (el) => { Object.assign(ui.tf, { q: '', status: '', member: el.dataset.id, due: '', label: '' }); closePop(); setView('tasks'); };
+A['person-tasks'] = (el) => { Object.assign(ui.tf, { q: '', status: '', member: el.dataset.id, due: '', label: '', phase: '', period: 'now', group: 'status' }); closePop(); setView('tasks'); };
 
 function renderProjectView() {
   const pj = project(); const b = mainBoard();

@@ -2,11 +2,13 @@
 
 **Podgląd online:** https://anowicki0205-coder.github.io/menedzerski-panel-zarzadzania/
 
-Klikalny panel zarządzania projektem dla kierownika (HTML, CSS, JavaScript, bez zależności i bez serwera). Motyw różowo-fioletowy (jasny i ciemny). Na telefonie panel ma dolną nawigację, przycisk „+” do zlecania zadań, okna w formie arkuszy od dołu, a tabele zamieniają się w karty, więc nie trzeba przewijać ekranu w bok.
+Klikalny panel zarządzania projektem dla kierownika (HTML, CSS, JavaScript, bez zależności i bez serwera). Jasny motyw różowo-fioletowy. Na telefonie panel ma dolną nawigację, przycisk „+” do zlecania zadań, okna w formie arkuszy od dołu, a tabele zamieniają się w karty, więc nie trzeba przewijać ekranu w bok.
 
 ## Dane demonstracyjne
 
 Wszystkie dane są **wymyślone**: pięć fikcyjnych osób, fikcyjne wyniki i zdarzenia. Scenariusz: agencja badawcza realizuje „Badanie logistyki w sieciach handlowych” dla 21 zleceń z listy klientów (plik Excel „zlecenia_badania_logistyka”: 22 wiersze, po oczyszczeniu 21 unikalnych sieci). Nazwy sieci pochodzą z tego pliku i służą wyłącznie jako przykład; opisane wyniki i problemy nie dotyczą rzeczywistych firm.
+
+Projekt ma też **historię od stycznia 2026** (35 zakończonych zadań z wcześniejszych etapów, spotkania, wydatki, zamknięte ryzyka, pomiary wskaźników) oraz **plan na kolejne 3 miesiące** (20 zadań i spotkań na grudzień 2026 – luty 2027, część cykliczna: przegląd tygodniowy, przegląd rejestru ryzyk co 2 tygodnie, raport miesięczny, przegląd kwartalny).
 
 Dzień demonstracyjny to **poniedziałek 16 listopada 2026**. Przycisk „Dzień w panelu” w menu bocznym przesuwa czas o kolejny dzień roboczy i uruchamia scenariusz: zespół odhacza wizyty i zamyka raporty, pojawiają się nowe prośby o decyzję, rosną wydatki i ryzyka, wskaźniki i alerty przeliczają się na wszystkich ekranach.
 
@@ -22,9 +24,10 @@ Strona (GitHub Pages) serwuje `index.html` razem z katalogami `css/` i `js/`, be
 |---|---|
 | **Przegląd** | Status projektu (na torze, zagrożony, opóźniony), etapy, wskaźniki, decyzje do podjęcia, sygnały ostrzegawcze, oś czasu planu 14–28.11, zadania wg statusu, obciążenie zespołu, terminy, ryzyka, budżet, spotkania |
 | **Do decyzji** | Prośby zespołu o zatwierdzenie (zatwierdzam, wróć z uwagami, odrzucam) z historią oraz sygnały liczone automatycznie: zadania po terminie i wstrzymane, zagrożone terminy, brak właściciela lub terminu, ryzyka krytyczne, wskaźniki poniżej celu, ustalenia bez zadania |
-| **Zadania** | Tabela z wyszukiwaniem i filtrami, grupowaniem (status, osoba, termin), zmianą statusu w wierszu, panelem szczegółów (opis, checklisty, komentarze, historia) i przyciskiem „Zleć zadanie” |
+| **Zadania** | Tabela z wyszukiwaniem i filtrami (okres: bieżące / zaplanowane / historia / wszystkie, faza projektu), grupowaniem (status, osoba, termin, miesiąc), zmianą statusu w wierszu, panelem szczegółów (opis, checklisty, komentarze, historia, powtarzanie) i przyciskiem „Zleć zadanie”. Zadanie cykliczne po zamknięciu samo tworzy kolejne wystąpienie |
 | **Zespół** | Obciążenie każdej osoby, zadania po terminie, powiązane ryzyka, zlecanie zadań |
 | **Harmonogram** | Kalendarz i agenda, spotkania z salą, kolizje sal i osób, rekomendacja uczestników z uzasadnieniem, ustalenia zamieniane w zadania |
+| **Historia i plan** | Oś roku od stycznia 2026 do lutego 2027 z fazami i kamieniami milowymi, aktywność miesiąc po miesiącu (zadania, spotkania, wydatki, część zaplanowana kreskowana), trend wskaźników i lista zaplanowanych zadań z oznaczeniem cykliczności; klik w fazę pokazuje jej zadania |
 | **Ryzyka, Budżet, Karta wyników, Raport statusowy, PESTEL i SWOT, Plan działań, Karta projektu** | Moduły z dokumentu zespołu; wskaźniki, ocena ryzyka i macierz 5×5 przeliczają się na żywo |
 
 ## Rekomendacja uczestników spotkania
@@ -46,7 +49,7 @@ Brak logowania. W lewym dolnym rogu wybierasz, kim jesteś: „Szef” lub czło
 
 ```
 index.html        szkielet i kolejność skryptów
-css/app.css       style (jasny i ciemny motyw)
+css/app.css       style (jasny motyw różowo-fioletowy)
 js/util.js        narzędzia, daty, ikony
 js/data.js        dane startowe z dokumentu i tablicy
 js/store.js       stan, zapis lokalny i wspólny, selektory
@@ -60,6 +63,7 @@ js/import.js      import zleceń z Excela / CSV
 js/overview.js    ekran Przegląd
 js/decisions.js   Do decyzji i sygnały ostrzegawcze
 js/team.js        Zespół i Karta projektu
+js/history.js     Historia i plan: oś roku, wykresy miesięczne, trend wskaźników
 js/analysis.js    ryzyka, PESTEL, SWOT, karta wyników, raport, plan, budżet
 js/app.js         start, menu boczne, nawigacja
 tools/build.py    buduje dist/panel.html i dist/artifact.html

@@ -83,9 +83,9 @@ function dayItems(day) {
   return sortBy(items, (x) => x.t);
 }
 function itemChip(it) {
-  if (it.k === 'm') return `<button class="ev ev-meet ${it.m.status === 'done' ? 'is-done' : ''}" data-act="open-meeting" data-id="${it.m.id}" title="${esc(it.m.title)} · ${it.m.start}–${it.m.end} · ${esc(it.m.room)}"><i>${it.m.start}</i> ${esc(it.m.title)}</button>`;
+  if (it.k === 'm') return `<button class="ev ev-meet ${it.m.status === 'done' ? 'is-done' : ''}" data-act="open-meeting" data-id="${it.m.id}" title="${esc(it.m.title)} · ${it.m.start}–${it.m.end} · ${esc(it.m.room)}"><i>${it.m.start}</i> ${it.m.series ? '↻ ' : ''}${esc(it.m.title)}</button>`;
   const ds = dueState(it.c);
-  return `<button class="ev ev-card due-${ds}" data-act="open-card" data-card="${it.c.id}" title="Termin karty: ${esc(it.c.title)}">${ico('clock')} ${esc(it.c.title)}</button>`;
+  return `<button class="ev ev-card due-${ds}" data-act="open-card" data-card="${it.c.id}" title="Termin karty: ${esc(it.c.title)}">${ico('clock')} ${it.c.series ? '↻ ' : ''}${esc(it.c.title)}</button>`;
 }
 function plannerMonth(ym) {
   const days = monthGrid(ym); const today = todayStr();
@@ -107,7 +107,7 @@ function plannerAgenda() {
   for (let i = 0; i < 62; i++) { const d = addDays(start, i); if (dayItems(d).length) dates.push(d); }
   if (!dates.length) return '<div class="empty-note">Brak spotkań i terminów w tym okresie. Dodaj spotkanie przyciskiem „Nowe spotkanie”.</div>';
   return `<div class="agenda">${dates.map((d) => `<section><h3>${fmtDow(d)}, ${fmtLong(d)}${d === todayStr() ? ' <span class="tag tag-acc">dziś</span>' : ''}</h3>${dayItems(d).map((it) => it.k === 'm'
-    ? `<button class="ag-row" data-act="open-meeting" data-id="${it.m.id}"><span class="ag-time">${it.m.start}–${it.m.end}</span><span class="ag-t"><b>${esc(it.m.title)}</b><small>${ico('pin')} ${esc(it.m.room)} · ${(it.m.participants || []).length} ${plural((it.m.participants || []).length, 'osoba', 'osoby', 'osób')}</small></span><span class="av-stack">${avatarStack(it.m.participants, 'sm')}</span></button>`
+    ? `<button class="ag-row" data-act="open-meeting" data-id="${it.m.id}"><span class="ag-time">${it.m.start}–${it.m.end}</span><span class="ag-t"><b>${esc(it.m.title)}</b><small>${ico('pin')} ${esc(it.m.room)} · ${(it.m.participants || []).length} ${plural((it.m.participants || []).length, 'osoba', 'osoby', 'osób')}${it.m.series ? ` · ↻ ${esc(it.m.series.label || '')}` : ''}</small></span><span class="av-stack">${avatarStack(it.m.participants, 'sm')}</span></button>`
     : `<button class="ag-row" data-act="open-card" data-card="${it.c.id}"><span class="ag-time">termin</span><span class="ag-t"><b>${esc(it.c.title)}</b><small>${ico('board')} ${esc((S.lists[it.c.listId] || {}).title || '')}</small></span><span class="av-stack">${avatarStack(it.c.members, 'sm')}</span></button>`).join('')}</section>`).join('')}</div>`;
 }
 function roomsPanel() {

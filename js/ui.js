@@ -3,7 +3,7 @@
 
 const ui = {
   view: 'overview', me: 'boss', meChosen: false, navOpen: false,
-  tf: { q: '', status: '', member: '', due: '', label: '', group: 'status', collapsed: {}, open: false },
+  tf: { q: '', status: '', member: '', due: '', label: '', phase: '', period: 'now', group: 'status', collapsed: {}, open: false },
   cardId: null, meetingId: null, strategyTab: 'pestel', calMonth: null, plannerMode: 'month', focus: null,
 };
 const PERSIST = ['view', 'me', 'meChosen', 'plannerMode', 'strategyTab'];

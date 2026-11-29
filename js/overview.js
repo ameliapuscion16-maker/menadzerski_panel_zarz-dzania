@@ -5,18 +5,21 @@ const hasCriterion = (c) => (c.checklists || []).some((cl) => cl.items.length) |
 
 function budgetInfo() {
   const b = S.meta.budget || { estimate: 0, expenses: [], tolerance: 10 };
-  const actual = sum(b.expenses || [], (e) => Number(e.amount) || 0);
   const pj = project();
+  const cur = (b.expenses || []).filter((e) => !pj.start || (e.date || '') >= pj.start);
+  const before = (b.expenses || []).filter((e) => pj.start && (e.date || '') < pj.start);
+  const actual = sum(cur, (e) => Number(e.amount) || 0);
   const total = pj.start && pj.end ? Math.max(1, diffDays(pj.end, pj.start) + 1) : 0;
   const elapsed = total ? clamp(diffDays(todayStr(), pj.start) + 1, 0, total) : 0;
   const timePct = total ? Math.round((elapsed / total) * 100) : 0;
   const usedPct = b.estimate ? Math.round((actual / b.estimate) * 100) : 0;
-  return { estimate: b.estimate || 0, actual, usedPct, timePct, pace: usedPct - timePct, tolerance: b.tolerance ?? 10, yearly: b.yearly || 0, left: (b.estimate || 0) - actual, n: (b.expenses || []).length };
+  return { estimate: b.estimate || 0, actual, usedPct, timePct, pace: usedPct - timePct, tolerance: b.tolerance ?? 10, yearly: b.yearly || 0, left: (b.estimate || 0) - actual, n: cur.length, before: sum(before, (e) => Number(e.amount) || 0), nBefore: before.length };
 }
 function agreementsInfo() {
   let total = 0, conv = 0;
+  const start = project().start || '0000-00-00';
   for (const m of Object.values(S.meetings)) {
-    if (!(m.status === 'done' || m.date <= todayStr())) continue;
+    if (m.date < start || !(m.status === 'done' || m.date <= todayStr())) continue;
     for (const it of m.items || []) { total++; if (it.cardId) conv++; }
   }
   return { total, conv, pct: total ? Math.round((conv / total) * 100) : null };
@@ -42,7 +45,7 @@ function taskStats() {
   let ct = 0, cd = 0; tasks.forEach((c) => { const p = cardProgress(c); ct += p.total; cd += p.done; });
   const byMember = members().map((m) => {
     const mine = open.filter((c) => (c.members || []).includes(m.id));
-    return { m, open: mine.length, overdue: mine.filter((c) => dueState(c) === 'overdue').length, done: tasks.filter((c) => isCardClosed(c) && (c.members || []).includes(m.id)).length };
+    return { m, open: mine.length, overdue: mine.filter((c) => dueState(c) === 'overdue').length, done: allTasks().filter((c) => isCardClosed(c) && (c.members || []).includes(m.id)).length };
   });
   return { tasks, by, open, overdue: open.filter((c) => dueState(c) === 'overdue'), ct, cd, byMember, upcoming: sortBy(open.filter((c) => c.due), (c) => c.due + norm(c.title)).slice(0, 6) };
 }

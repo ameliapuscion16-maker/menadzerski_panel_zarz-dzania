@@ -231,7 +231,12 @@ A['plan-card'] = (el) => {
 /* ---------- budżet ---------- */
 function anBudget() {
   const b = S.meta.budget; const bi = budgetInfo();
-  const rows = (b.expenses || []).slice().sort((p, q) => (q.date || '').localeCompare(p.date || '')).map((e) => `<tr><td>${inpt(e.name, `data-t="exp" data-rid="${e.id}" data-f="name"`)}</td><td class="nw"><input class="cell" type="date" value="${e.date || ''}" data-chg="an-num" data-t="exp" data-rid="${e.id}" data-f="date" aria-label="Data"></td><td class="nw">${inpt(e.amount, `data-t="exp" data-rid="${e.id}" data-f="amount" data-num="1" aria-label="Kwota"`, 'number')} zł</td><td><button class="icon-btn" data-act="an-row-del" data-t="exp" data-rid="${e.id}" aria-label="Usuń wydatek">${ico('trash')}</button></td></tr>`).join('');
+  const pjStart = project().start || '';
+  const expRow = (e) => `<tr><td>${inpt(e.name, `data-t="exp" data-rid="${e.id}" data-f="name"`)}</td><td class="nw"><input class="cell" type="date" value="${e.date || ''}" data-chg="an-num" data-t="exp" data-rid="${e.id}" data-f="date" aria-label="Data"></td><td class="nw">${inpt(e.amount, `data-t="exp" data-rid="${e.id}" data-f="amount" data-num="1" aria-label="Kwota"`, 'number')} zł</td><td><button class="icon-btn" data-act="an-row-del" data-t="exp" data-rid="${e.id}" aria-label="Usuń wydatek">${ico('trash')}</button></td></tr>`;
+  const sorted = (b.expenses || []).slice().sort((p, q) => (q.date || '').localeCompare(p.date || ''));
+  const rows = sorted.filter((e) => (e.date || '') >= pjStart).map(expRow).join('');
+  const earlier = sorted.filter((e) => (e.date || '') < pjStart);
+  const earlierHTML = earlier.length ? `<details class="hist-exp"><summary>Wydatki sprzed projektu (styczeń – październik 2026): ${earlier.length} ${plural(earlier.length, 'pozycja', 'pozycje', 'pozycji')}, razem ${money(bi.before)}</summary><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Pozycja</th><th>Data</th><th>Kwota</th><th></th></tr></thead><tbody>${earlier.map(expRow).join('')}</tbody></table></div><p class="hint">Te wydatki dotyczą wcześniejszych faz roku (oferta, pilotaż, pozyskanie klientów) i nie wchodzą do budżetu projektu jesiennego.</p></details>` : '';
   return `<p class="lead">${ta(b.note, 'data-t="meta" data-k="budget.note"', 2)}</p>
     <div class="bud-grid">
       <label class="fld"><span>Budżet projektu (zł)</span>${inpt(b.estimate, 'data-t="meta" data-k="budget.estimate" data-num="1"', 'number')}</label>
@@ -242,6 +247,7 @@ function anBudget() {
     <p class="hint">${bi.n ? `Wydano ${bi.usedPct}% budżetu, a upłynęło ${bi.timePct}% czasu projektu (${bi.pace > 0 ? '+' : ''}${bi.pace} pp). Znacznik na pasku oznacza upływ czasu.` : 'Dodaj wydatki, aby zobaczyć tempo wydawania budżetu.'}</p>
     <h3 class="sub">Wydatki rzeczywiste</h3>
     ${rows ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Pozycja</th><th>Data</th><th>Kwota</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty-note">Nie zapisano jeszcze żadnych wydatków.</div>'}
+    ${earlierHTML}
     <div class="exp-add"><input id="exp-name" placeholder="Nazwa wydatku (np. paliwo)…" maxlength="120" data-enter="exp-add" aria-label="Nazwa wydatku"><input id="exp-amt" type="number" min="0" step="0.01" placeholder="Kwota (zł)" data-enter="exp-add" aria-label="Kwota"><input id="exp-date" type="date" value="${todayStr()}" aria-label="Data">${btn('exp-add', 'Dodaj wydatek', 'primary')}</div>`;
 }
 function expAdd() {

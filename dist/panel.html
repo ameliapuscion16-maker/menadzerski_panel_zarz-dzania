@@ -512,6 +512,60 @@ select.pill { border: 0; border-radius: 14px; padding: 4px 8px; font-weight: 700
 .imp-tbl { max-height: 300px; overflow: auto; } .modal-import { width: min(760px, 100%); }
 .tl-d b { min-height: 14px; }
 
+/* ---------- historia i plan ---------- */
+.yl { --yl-label: 250px; font-size: 12px; }
+.yl-head, .yl-row { display: grid; grid-template-columns: var(--yl-label) minmax(0, 1fr); align-items: stretch; }
+.yl-months { display: flex; } .yl-months span { text-align: center; color: var(--ink-3); font-weight: 600; font-size: 11px; padding: 3px 0; border-left: 1px solid var(--line-2); white-space: nowrap; overflow: hidden; }
+.yl-body { position: relative; }
+.yl-row { width: 100%; border: 0; border-top: 1px solid var(--line-2); background: none; text-align: left; padding: 0; min-height: 44px; color: var(--ink); }
+button.yl-row:hover { background: var(--surface-2); }
+.yl-l { display: flex; flex-direction: column; justify-content: center; padding: 4px 10px 4px 0; min-width: 0; line-height: 1.25; } .yl-l b { font-size: 12.5px; } .yl-l small { color: var(--ink-3); font-size: 11px; }
+.yl-track { position: relative; }
+.yl-bar { position: absolute; top: 50%; transform: translateY(-50%); height: 24px; border-radius: 7px; display: flex; align-items: center; padding: 0 8px; color: #fff; font-style: normal; overflow: hidden; min-width: 8px; }
+.yl-bar em { font-style: normal; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.yl-bar.st-done, i.st-done { background: var(--t-done); } .yl-bar.st-act, i.st-act { background: var(--accent-grad); } .yl-bar.st-next, i.st-next { background: var(--t-todo); }
+.yl-ms, .ms-dot { background: var(--accent); border-radius: 2px; }
+.yl-ms { position: absolute; top: 50%; width: 12px; height: 12px; transform: translate(-50%, -50%) rotate(45deg); box-shadow: 0 0 0 2px var(--surface); }
+.ms-dot { display: inline-block; width: 10px; height: 10px; transform: rotate(45deg); }
+.yl-today { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--bad); z-index: 2; pointer-events: none; }
+.ms-list { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--ink-2); } .ms-list li { display: flex; align-items: center; gap: 7px; } .ms-list li i { width: 9px; height: 9px; transform: rotate(45deg); background: var(--accent); border-radius: 2px; flex: none; } .ms-list li.past { color: var(--ink-3); } .ms-list b { color: var(--ink); font-weight: 600; }
+.mcharts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.mc h4 { font-size: 13px; margin-bottom: 10px; }
+.mc-bars { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px; align-items: end; height: 150px; }
+.mc-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 2px; min-width: 0; border-radius: 5px; }
+.mc-col.cur { background: var(--accent-soft); }
+.mc-v { font-size: 10px; font-weight: 700; color: var(--ink-2); height: 12px; line-height: 12px; white-space: nowrap; }
+.mc-stack { display: flex; flex-direction: column; justify-content: flex-end; width: 100%; flex: 1; min-height: 0; }
+.mc-b { display: block; width: 100%; background: var(--s1); border-radius: 3px 3px 0 0; }
+.mc-b.plan { background: repeating-linear-gradient(135deg, var(--tone-prog-bg) 0 4px, transparent 4px 8px); box-shadow: inset 0 0 0 1.5px var(--s1); }
+.mc-col small { font-size: 9.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; max-width: 100%; }
+.mc-leg { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink-3); margin-top: 8px; } .mc-leg i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.lg-s { background: var(--s1); } .lg-p { background: repeating-linear-gradient(135deg, var(--tone-prog-bg) 0 4px, transparent 4px 8px); box-shadow: inset 0 0 0 1.5px var(--s1); margin-left: 10px; }
+.sparks { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.spark { padding: 11px 13px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface-2); }
+.spark-h { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; align-items: flex-start; } .spark-h span { color: var(--ink-2); line-height: 1.3; } .spark-h b { font: 700 16px var(--font-d); white-space: nowrap; } .spark-h b.ok { color: var(--ok); } .spark-h b.bad { color: var(--bad); }
+.spark svg { width: 100%; height: 46px; margin: 6px 0 2px; } .spark small { color: var(--ink-3); font-size: 11px; }
+.fm-wrap { margin-top: 10px; max-height: 520px; overflow: auto; padding-right: 2px; }
+.fm-h { font-size: 13px; margin: 14px 0 6px; } .fm-h:first-child { margin-top: 4px; } .fm-h small { color: var(--ink-3); font-weight: 500; }
+.fm { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fm button { display: grid; grid-template-columns: 42px 24px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface-2); text-align: left; color: var(--ink); }
+.fm button:hover { border-color: var(--accent-line); }
+.fm-d { display: flex; flex-direction: column; align-items: center; line-height: 1.1; } .fm-d b { font: 700 17px var(--font-d); } .fm-d small { font-size: 10px; text-transform: uppercase; color: var(--ink-3); }
+.fm-ic { color: var(--accent); display: inline-flex; } .fm-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; } .fm-t b { font-size: 13.5px; } .fm-t small { color: var(--ink-3); } .rec { color: var(--accent); font-weight: 700; }
+.ph-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.ph-card { border: 1px solid var(--line-2); border-radius: 14px; padding: 14px; background: var(--surface-2); display: flex; flex-direction: column; gap: 7px; align-items: flex-start; } .ph-card h3 { font-size: 14.5px; } .ph-card p { color: var(--ink-2); font-size: 13px; line-height: 1.45; flex: 1; } .ph-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; } .ph-h small { color: var(--ink-3); } .ph-st { display: flex; gap: 14px; align-items: center; font-size: 12.5px; color: var(--ink-2); flex-wrap: wrap; } .ph-st b { color: var(--ink); }
+details.hist-exp { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--surface-2); } details.hist-exp summary { cursor: pointer; font-weight: 600; } details.hist-exp[open] summary { margin-bottom: 10px; }
+.seg-period { margin-right: 4px; }
+@media (max-width: 1100px) { .mcharts { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .yl { display: none; }
+  .mc-bars { height: 130px; } .mc-col small { font-size: 9px; overflow: visible; max-width: none; } .mc-col:nth-child(even) small { visibility: hidden; }
+  .fm button { grid-template-columns: 40px minmax(0, 1fr); } .fm-ic, .fm button .av-stack { display: none; }
+  .fm-wrap { max-height: none; }
+  .ph-cards { grid-template-columns: 1fr; } .sparks { grid-template-columns: 1fr; }
+  .toolbar .seg-period { width: 100%; order: 2; }
+}
+
 </style>
 </head>
 <body>
@@ -674,7 +728,7 @@ const toggleIn = (arr, v) => { const i = arr.indexOf(v); if (i >= 0) arr.splice(
    Scenariusz: agencja badawcza realizuje „Badanie logistyki w sieciach handlowych” dla 21 zleceń z listy klientów
    (plik Excel „zlecenia_badania_logistyka”: 22 wiersze, po oczyszczeniu 21 unikalnych sieci). Osoby i wyniki są zmyślone. */
 
-const SEED_VERSION = 3;
+const SEED_VERSION = 4;
 const DEMO_START = '2026-11-16'; // poniedziałek rano: początek dnia demonstracyjnego
 
 const LABEL_COLORS = {
@@ -1013,6 +1067,189 @@ function makeSeed() {
     scopeIn: ['Audyty logistyki dostaw w 21 sieciach', 'Pomiary temperatury w łańcuchu chłodniczym (loggery)', 'Raport z rekomendacjami dla każdego klienta', 'Prezentacja wyników i ankieta klienta', 'Zbiorcze podsumowanie dla kierownictwa'],
     scopeOut: ['Wdrożenie rekomendacji w sieciach', 'Audyty magazynów centralnych', 'Badania poza Polską', 'Dodatkowe placówki ponad próbę (wycena osobno)'],
   };
+
+  /* ================= HISTORIA 2026 (styczeń – październik) ================= */
+  const ts = (md, h = '10:00') => `2026-${md}T${h}:00`;
+  const minusDays = (md, n) => { const d = new Date(`2026-${md}T12:00:00`); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T09:00:00`; };
+  const HIST = [
+    // [id, faza, tytuł, osoby, MM-DD, etykiety, opcje]
+    ['h01', 'f1', 'Analiza rynku badań logistycznych w handlu', ['ek'], '01-23', ['l_met'], { desc: 'Przegląd konkurencji, metod pomiaru i cen usług audytowych w handlu detalicznym.' }],
+    ['h02', 'f1', 'Budżet roczny 2026 i plan zatrudnienia', ['kw'], '01-16', ['l_klient']],
+    ['h03', 'f1', 'Zebranie wymagań od potencjalnych klientów (8 rozmów)', ['nd', 'kw'], '02-06', ['l_klient'], { cl: ['Rozmowy', ['Sieć convenience', 'Sieć dyskontowa', 'Drogeria', 'Sieć zoologiczna', 'Stacje paliw', 'Elektronika', 'Supermarkety', 'Hipermarkety']] }],
+    ['h04', 'f1', 'Szablon oferty badania (zakres, cennik, harmonogram)', ['kw', 'nd'], '02-13', ['l_klient'], { decision: { status: 'changes', q: 'Czy zatwierdzasz układ oferty badania?', by: 'nd', asked: '02-11', at: '02-12', note: 'Dodać wariant cenowy z dodatkowymi placówkami i skrócić opis metody.' } }],
+    ['h05', 'f1', 'Rekrutacja 3 audytorów terenowych', ['tz'], '02-20', ['l_klient'], { cl: ['Stanowiska', ['Audytor: region centralny', 'Audytor: region południowy', 'Audytor: region północny']] }],
+    ['h06', 'f1', 'Wybór dostawcy loggerów temperatury (3 oferty)', ['ml'], '02-26', ['l_data'], { decision: { status: 'approved', q: 'Czy zatwierdzasz dostawcę B (najlepszy stosunek ceny do dokładności)?', by: 'ml', asked: '02-24', at: '02-25', note: 'Zatwierdzam. Zamówić 6 sztuk do pilotażu.' } }],
+    ['h07', 'f1', 'Wzór umowy o poufności (NDA) z doradcą prawnym', ['nd'], '02-27', ['l_klient']],
+    ['h08', 'f1', 'Szkolenie BHP i RODO dla audytorów', ['tz', 'ek'], '02-27', ['l_met']],
+    ['h09', 'f2', 'Protokół audytu logistycznego (wersja 1)', ['ek'], '03-06', ['l_met']],
+    ['h10', 'f2', 'Zakup loggerów do pilotażu (6 szt.)', ['ml'], '03-10', ['l_data']],
+    ['h11', 'f2', 'Test aplikacji terenowej: wersja 0.9', ['ml', 'tz'], '03-13', ['l_data'], { cl: ['Scenariusze testu', ['Formularz wizyty', 'Zdjęcia zaplecza', 'Zapis offline', 'Eksport danych']] }],
+    ['h12', 'f2', 'Pilotaż: wizyty w 3 placówkach (Warszawa, Łódź, Poznań)', ['tz', 'ek'], '03-27', ['l_data', 'l_met'], { cl: ['Wizyty w placówkach', ['Warszawa: wizyta i pomiary', 'Łódź: wizyta i pomiary', 'Poznań: wizyta i pomiary']] }],
+    ['h13', 'f2', 'Zamknięcie I kwartału: podsumowanie wyników', ['kw'], '03-31', ['l_klient']],
+    ['h14', 'f2', 'Analiza danych z pilotażu', ['ml'], '04-08', ['l_data']],
+    ['h15', 'f2', 'Raport z pilotażu i wnioski do protokołu', ['ek', 'kw'], '04-15', ['l_met']],
+    ['h16', 'f2', 'Ankieta zadowolenia placówek po pilotażu', ['nd'], '04-17', ['l_klient']],
+    ['h17', 'f2', 'Protokół audytu logistycznego (wersja 1.1)', ['ek'], '04-23', ['l_met'], { decision: { status: 'approved', q: 'Czy zatwierdzasz protokół audytu w wersji 1.1 do użycia w badaniach?', by: 'ek', asked: '04-21', at: '04-22', note: 'Zatwierdzam. Zakres bez zmian, dodać pole o godzinie rozładunku.' } }],
+    ['h18', 'f2', 'Rozliczenie pilotażu i przegląd ryzyk', ['kw'], '04-24', ['l_klient']],
+    ['h19', 'f3', 'Lista 40 potencjalnych klientów (sieci handlowe)', ['nd'], '05-08', ['l_klient']],
+    ['h20', 'f3', 'Udział w targach logistycznych (stoisko informacyjne)', ['kw', 'nd'], '05-13', ['l_klient']],
+    ['h21', 'f3', 'Prezentacje oferty dla 9 sieci', ['nd', 'kw'], '06-12', ['l_klient'], { cl: ['Prezentacje', ['Sieć 1', 'Sieć 2', 'Sieć 3', 'Sieć 4', 'Sieć 5', 'Sieć 6', 'Sieć 7', 'Sieć 8', 'Sieć 9']] }],
+    ['h22', 'f3', 'Wyceny dla zainteresowanych sieci', ['kw'], '06-26', ['l_klient']],
+    ['h23', 'f3', 'Zamknięcie I półrocza: wyniki finansowe i plan II półrocza', ['kw'], '07-10', ['l_klient']],
+    ['h24', 'f3', 'Plan zastępstw urlopowych (lipiec–sierpień)', ['kw', 'tz'], '07-17', ['l_klient']],
+    ['h25', 'f3', 'Negocjacje warunków (zakres, termin, poufność)', ['kw', 'nd'], '07-31', ['l_klient']],
+    ['h26', 'f3', 'Odpowiedź na zapytanie ofertowe (22 zlecenia)', ['kw', 'nd'], '09-04', ['l_klient'], { cl: ['Dokumenty oferty', ['Opis metody', 'Harmonogram', 'Wycena', 'Załączniki prawne']] }],
+    ['h27', 'f3', 'Prezentacja końcowa oferty dla komisji', ['kw'], '09-18', ['l_klient']],
+    ['h28', 'f3', 'Doprecyzowanie zakresu po pytaniach komisji', ['nd', 'ek'], '09-25', ['l_klient']],
+    ['h29', 'f3', 'Aktualizacja budżetu na 21 zleceń (148 tys. zł)', ['kw'], '09-30', ['l_klient'], { decision: { status: 'approved', q: 'Czy zatwierdzasz budżet projektu 148 000 zł na 21 zleceń (5 placówek na sieć)?', by: 'kw', asked: '09-28', at: '09-29', note: 'Zatwierdzam. Rezerwa 10% zostaje w budżecie.' } }],
+    ['h30', 'f4', 'Podpisanie umowy ramowej z klientami', ['kw', 'nd'], '10-08', ['l_klient']],
+    ['h31', 'f4', 'Zamówienie loggerów temperatury (partia 1: 24 szt.)', ['ml'], '10-14', ['l_data']],
+    ['h32', 'f4', 'Powołanie zespołu projektu i podział ról', ['kw'], '10-16', ['l_klient']],
+    ['h33', 'f4', 'Harmonogram ramowy: fala 1 i fala 2', ['kw', 'tz'], '10-21', ['l_klient']],
+    ['h34', 'f4', 'Rekrutacja audytora zewnętrznego (Śląsk)', ['tz'], '10-23', ['l_klient']],
+    ['h35', 'f4', 'Wstępna analiza lokalizacji placówek do próby', ['ek', 'ml'], '10-30', ['l_data']],
+  ];
+  HIST.forEach(([id, phase, title, own, md, labels, o = {}]) => {
+    const c = card(id, 'l_done', title, {
+      phase, hist: true, labels, members: own.map((x) => M[x]), due: `2026-${md}`, desc: o.desc || '',
+      created: minusDays(md, 12), updated: ts(md, '16:00'), closedAt: ts(md, '16:00'),
+      checklists: o.cl ? [chk('k_' + id, o.cl[0], o.cl[1].map((t) => [t, 1]))] : [],
+    });
+    if (o.decision) {
+      const d = o.decision;
+      c.decision = { status: d.status, question: d.q, asked: ts(d.asked, '09:30'), by: M[d.by], note: d.note, at: ts(d.at, '08:45'), resolvedBy: 'boss' };
+      c.comments = [ev('e_' + id + 'a', M[d.by], 'poproszono szefa o decyzję', ts(d.asked, '09:30')), ev('e_' + id + 'b', 'boss', `${{ approved: 'zatwierdzono', changes: 'zwrócono z uwagami', rejected: 'odrzucono' }[d.status]} decyzję: ${d.note}`, ts(d.at, '08:45'))];
+    }
+  });
+
+  /* spotkania z historii (styczeń – październik) */
+  const ALLK = ['kw', 'tz', 'ml', 'ek', 'nd'];
+  const hm = (id, title, md, st, en, room, topic, org, parts, agenda, notes, items) => mt(id, title, `2026-${md}`, st, en, room, topic, org, parts, 'done', agenda, notes, items);
+  hm('mh0108', 'Kick-off roku 2026: cele i budżet', '01-08', '10:00', '11:30', 'Sala A', ['l_klient'], 'kw', ALLK, 'Cele roku, budżet, plan zatrudnienia.', 'Cel roku: pierwszy kontrakt ramowy z siecią handlową.', [{ id: 'ih1', text: 'Przygotować budżet roczny i plan zatrudnienia', owner: M.kw, due: '2026-01-16', cardId: 'h02' }]);
+  hm('mh0122', 'Warsztat: rynek badań logistycznych', '01-22', '13:00', '15:00', 'Sala B', ['l_met'], 'ek', ['ek', 'kw', 'nd'], 'Konkurencja, metody pomiaru, ceny usług.', '', [{ id: 'ih2', text: 'Zebrać wymagania od 8 potencjalnych klientów', owner: M.nd, due: '2026-02-06', cardId: 'h03' }]);
+  hm('mh0226', 'Wybór dostawcy loggerów', '02-26', '11:00', '12:00', 'Online', ['l_data'], 'ml', ['ml', 'tz', 'kw'], 'Porównanie trzech ofert: cena, dokładność, serwis.', 'Wybrano dostawcę B.', [{ id: 'ih3', text: 'Złożyć zamówienie na 6 loggerów do pilotażu', owner: M.ml, due: '2026-03-10', cardId: 'h10' }]);
+  hm('mh0312', 'Odprawa audytorów: pilotaż', '03-12', '09:00', '10:30', 'Sala A', ['l_met', 'l_data'], 'tz', ['tz', 'ek', 'ml'], 'Trasy pilotażu, protokół, praca z loggerami.', '', [{ id: 'ih4', text: 'Wykonać wizyty pilotażowe w 3 placówkach', owner: M.tz, due: '2026-03-27', cardId: 'h12' }]);
+  hm('mh0409', 'Podsumowanie pilotażu: wnioski', '04-09', '10:00', '11:30', 'Sala A', ['l_met'], 'ek', ['ek', 'ml', 'tz', 'kw'], 'Wyniki pilotażu, braki w protokole, jakość danych.', 'Protokół wymaga pola o godzinie rozładunku.', [{ id: 'ih5', text: 'Poprawić protokół i przygotować wersję 1.1', owner: M.ek, due: '2026-04-23', cardId: 'h17' }]);
+  hm('mh0514', 'Spotkanie z pierwszymi sieciami', '05-14', '14:00', '15:00', 'Online', ['l_klient'], 'nd', ['nd', 'kw'], 'Prezentacja oferty, pytania o dostęp do placówek.', 'Zainteresowanie zgłosiło 9 sieci.', []);
+  hm('mh0618', 'Negocjacje warunków z klientami', '06-18', '11:00', '12:30', 'Online', ['l_klient'], 'kw', ['kw', 'nd'], 'Zakres, terminy, poufność, cena.', '', [{ id: 'ih6', text: 'Przygotować wyceny dla zainteresowanych sieci', owner: M.kw, due: '2026-06-26', cardId: 'h22' }]);
+  hm('mh0709', 'Przegląd półroczny 2026', '07-09', '10:00', '12:00', 'Sala A', ['l_klient'], 'kw', ALLK, 'Wyniki I półrocza, plan II półrocza, urlopy.', '', [{ id: 'ih7', text: 'Zaplanować zastępstwa na okres urlopowy', owner: M.kw, due: '2026-07-17', cardId: 'h24' }]);
+  hm('mh0827', 'Planowanie sezonu jesiennego', '08-27', '10:00', '11:30', 'Sala A', ['l_klient'], 'kw', ALLK, 'Po wakacjach: kalendarz zapytań ofertowych i obsada.', '', []);
+  hm('mh0924', 'Zapytanie ofertowe: omówienie 22 zleceń', '09-24', '10:00', '12:00', 'Sala A', ['l_klient'], 'kw', ['kw', 'nd', 'ek'], 'Lista 22 zleceń, pytania komisji, zakres.', 'Do doprecyzowania zostały dwa wiersze listy.', [{ id: 'ih8', text: 'Doprecyzować zakres po pytaniach komisji', owner: M.nd, due: '2026-09-25', cardId: 'h28' }]);
+  hm('mh1008', 'Podpisanie umowy ramowej', '10-08', '12:00', '13:00', 'Online', ['l_klient'], 'kw', ['kw', 'nd'], 'Podpisanie umowy ramowej z klientami.', 'Umowa podpisana.', []);
+  hm('mh1022', 'Przygotowanie zespołu do badania jesiennego', '10-22', '10:00', '11:30', 'Sala A', ['l_met', 'l_data'], 'kw', ALLK, 'Role, harmonogram fal, narzędzia, budżet.', '', [{ id: 'ih9', text: 'Zrekrutować audytora zewnętrznego (Śląsk)', owner: M.tz, due: '2026-10-23', cardId: 'h34' }]);
+  Object.values(D.meetings).forEach((m) => (m.items || []).forEach((it) => { const c = it.cardId && D.cards[it.cardId]; if (c && !c.source) c.source = { meetingId: m.id, itemId: it.id }; }));
+
+  /* spotkania cykliczne: przeglądy tygodniowe i miesięczne (bieżące i przyszłe) */
+  ['2026-11-23', '2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25', '2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22'].forEach((d) => {
+    const id = 'mw' + d.replace(/-/g, '');
+    mt(id, 'Przegląd tygodniowy zespołu', d, '10:00', '11:00', 'Sala A', ['l_klient'], 'kw', ALLK, 'planned', 'Stan zadań, decyzje szefa, ryzyka i budżet.', '', []);
+    D.meetings[id].series = { id: 'przeglad-tyg', label: 'co tydzień' };
+  });
+  [['mm20270105', '2027-01-05'], ['mm20270202', '2027-02-02']].forEach(([id, d]) => {
+    mt(id, 'Przegląd miesięczny: wskaźniki i budżet', d, '10:00', '11:00', 'Online', ['l_klient'], 'kw', ['kw', 'ml', 'nd'], 'planned', 'Karta wyników, wydatki, ryzyka, wnioski na kolejny miesiąc.', '', []);
+    D.meetings[id].series = { id: 'przeglad-mies', label: 'co miesiąc' };
+  });
+  mt('mf1222', 'Podsumowanie badania jesiennego z zespołem', '2026-12-22', '10:00', '12:00', 'Sala A', ['l_klient', 'l_met'], 'kw', ALLK, 'planned', 'Co zadziałało, co poprawić w protokole, wnioski do edycji wiosennej.', '', []);
+  mt('mf0119', 'Kwartalny przegląd z klientami cyklicznymi', '2027-01-19', '13:00', '14:30', 'Online', ['l_klient'], 'nd', ['nd', 'kw', 'ek'], 'planned', 'Wyniki badania, oczekiwania wobec kolejnej edycji.', '', []);
+  mt('mf0127', 'Warsztat: planowanie edycji wiosennej 2027', '2027-01-27', '10:00', '12:00', 'Sala A', ['l_klient', 'l_met'], 'kw', ALLK, 'planned', 'Zakres, liczba sieci, obsada, budżet, kalendarz.', '', []);
+  mt('mf0210', 'Szkolenie odświeżające audytorów (sesja 1)', '2027-02-10', '09:00', '12:00', 'Sala B', ['l_met'], 'tz', ['tz', 'ek', 'ml'], 'planned', 'Protokół w wersji 3, aplikacja terenowa, zasady w placówce.', '', []);
+  D.meetings.mf0210.series = { id: 'szkolenie-kw', label: 'co kwartał' };
+
+  /* ================= PLAN NA 3 MIESIĄCE (po zakończeniu badania jesiennego, do 26.02.2027) ================= */
+  const FUT = [
+    ['f01', 'Rozliczenie projektu jesiennego: faktury końcowe', ['nd', 'kw'], '2026-12-22', ['l_klient'], { cl: ['Rozliczenie', ['Zestawienie wizyt i kosztów', 'Faktury dla klientów', 'Potwierdzenie płatności']] }],
+    ['f02', 'Podsumowanie roku 2026: wnioski i cele na 2027', ['kw'], '2026-12-23', ['l_klient']],
+    ['f03', 'Raport miesięczny dla kierownictwa: grudzień', ['kw'], '2026-12-30', ['l_klient'], { series: { id: 'raport-mies', every: 'month', label: 'co miesiąc' } }],
+    ['f04', 'Przegląd rejestru ryzyk', ['kw', 'ek'], '2026-12-21', ['l_klient'], { series: { id: 'ryzyka', every: 'fortnight', label: 'co 2 tygodnie' } }],
+    ['f05', 'Przegląd rejestru ryzyk', ['kw', 'ek'], '2027-01-04', ['l_klient'], { series: { id: 'ryzyka', every: 'fortnight', label: 'co 2 tygodnie' } }],
+    ['f06', 'Przegląd budżetu i prognoza kosztów na I kwartał 2027', ['kw'], '2027-01-08', ['l_klient'], { series: { id: 'budzet-kw', every: 'quarter', label: 'co kwartał', rolling: true } }],
+    ['f07', 'Odnowienie umów NDA z klientami cyklicznymi', ['nd'], '2027-01-11', ['l_klient']],
+    ['f08', 'Aktualizacja protokołu audytu do wersji 3 (wnioski z badania)', ['ek'], '2027-01-12', ['l_met']],
+    ['f09', 'Kalibracja loggerów: przegląd kwartalny', ['ml'], '2027-01-15', ['l_data'], { series: { id: 'kalibracja', every: 'quarter', label: 'co kwartał', rolling: true }, cl: ['Kalibracja', ['Pomiar w komorze (0 °C i 8 °C)', 'Wymiana baterii', 'Aktualizacja oprogramowania', 'Protokół kalibracji']] }],
+    ['f10', 'Przegląd rejestru ryzyk', ['kw', 'ek'], '2027-01-18', ['l_klient'], { series: { id: 'ryzyka', every: 'fortnight', label: 'co 2 tygodnie' } }],
+    ['f11', 'Ankieta satysfakcji klientów (4 tygodnie po raportach)', ['nd'], '2027-01-20', ['l_klient']],
+    ['f12', 'Zarchiwizować surowe dane i usunąć zdjęcia zaplecza (zgodnie z NDA)', ['ml', 'ek'], '2027-01-22', ['l_data'], { cl: ['Retencja danych', ['Zebrać pliki surowe z loggerów', 'Zarchiwizować dane w szyfrowanym repozytorium', 'Usunąć zdjęcia zaplecza', 'Potwierdzić usunięcie klientom']] }],
+    ['f13', 'Planowanie edycji wiosennej 2027: oferta dla klientów', ['kw', 'nd'], '2027-01-26', ['l_klient']],
+    ['f14', 'Raport miesięczny dla kierownictwa: styczeń', ['kw'], '2027-01-29', ['l_klient'], { series: { id: 'raport-mies', every: 'month', label: 'co miesiąc' } }],
+    ['f15', 'Przegląd rejestru ryzyk', ['kw', 'ek'], '2027-02-01', ['l_klient'], { series: { id: 'ryzyka', every: 'fortnight', label: 'co 2 tygodnie' } }],
+    ['f16', 'Szkolenie odświeżające dla audytorów (kwartalne)', ['tz', 'ek'], '2027-02-09', ['l_met'], { series: { id: 'szkolenie-kw', every: 'quarter', label: 'co kwartał', rolling: true } }],
+    ['f17', 'Rekrutacja audytorów na sezon wiosenny', ['tz'], '2027-02-12', ['l_klient']],
+    ['f18', 'Przegląd rejestru ryzyk', ['kw', 'ek'], '2027-02-15', ['l_klient'], { series: { id: 'ryzyka', every: 'fortnight', label: 'co 2 tygodnie' } }],
+    ['f19', 'Przegląd roczny umowy ramowej z klientami', ['kw'], '2027-02-19', ['l_klient']],
+    ['f20', 'Raport miesięczny dla kierownictwa: luty', ['kw'], '2027-02-26', ['l_klient'], { series: { id: 'raport-mies', every: 'month', label: 'co miesiąc' } }],
+  ];
+  FUT.forEach(([id, title, own, due, labels, o = {}]) => {
+    card('t_' + id, 'l_todo', title, {
+      phase: 'f6', labels, members: own.map((x) => M[x]), due, series: o.series ? { rolling: false, ...o.series } : undefined,
+      checklists: o.cl ? [chk('k_' + id, o.cl[0], o.cl[1].map((t) => [t, 0]))] : [],
+      created: '2026-11-10T09:00:00',
+    });
+    if (!D.cards['t_' + id].series) delete D.cards['t_' + id].series;
+  });
+  /* zadanie cykliczne w trakcie badania: po zakończeniu powstaje kolejne (partia 2, 3, ...) */
+  D.cards.t_jakosc.series = { id: 'jakosc-partie', every: 'fortnight', label: 'co 2 tygodnie', rolling: true };
+
+  /* zamknięte ryzyka z wcześniejszych faz */
+  risk(9, 'Brak placówek chętnych do pilotażu', 3, 4, 'Placówki odmawiały wizyt pilotażowych.', 'Zamknięte: pilotaż odbył się w 3 placówkach (marzec).', ['tz']); D.risks.r9.status = 'closed';
+  risk(10, 'Opóźnienie dostawy loggerów do pilotażu', 3, 3, 'Dostawca przesunął termin o 2 tygodnie.', 'Zamknięte: loggery dostarczono, pilotaż bez opóźnień.', ['ml']); D.risks.r10.status = 'closed';
+  risk(11, 'Odejście audytora w trakcie pilotażu', 2, 4, 'Zgłoszenie rezygnacji w kwietniu.', 'Zamknięte: zastępstwo z rekrutacji lutowej.', ['tz', 'kw']); D.risks.r11.status = 'closed';
+  risk(12, 'Niejasny zakres zapytania ofertowego', 3, 4, 'Pytania komisji o dwa wiersze listy zleceń.', 'Zamknięte: zakres doprecyzowany przed złożeniem oferty.', ['nd']); D.risks.r12.status = 'closed';
+
+  /* wydatki 2026 sprzed projektu jesiennego (poza budżetem 148 tys. zł) */
+  D.meta.budget.expenses.unshift(
+    ex('x01', '2026-01-12', 'Raport branżowy o rynku usług logistycznych', 2900),
+    ex('x02', '2026-01-30', 'Konsultacje prawne: NDA i RODO', 3800),
+    ex('x03', '2026-02-18', 'Ogłoszenia rekrutacyjne (audytorzy)', 1450),
+    ex('x04', '2026-02-27', 'Szkolenie BHP i RODO dla audytorów', 2600),
+    ex('x05', '2026-03-10', 'Loggery do pilotażu (6 szt.)', 2460),
+    ex('x06', '2026-03-24', 'Dojazdy i noclegi: pilotaż', 2180),
+    ex('x07', '2026-04-02', 'Licencja aplikacji terenowej (pilotaż)', 1200),
+    ex('x08', '2026-04-15', 'Druk materiałów oferty', 780),
+    ex('x09', '2026-05-12', 'Targi logistyczne: stoisko i dojazd', 8900),
+    ex('x10', '2026-05-28', 'Hosting i domena strony oferty', 640),
+    ex('x11', '2026-06-10', 'Dojazdy: prezentacje oferty dla sieci', 3150),
+    ex('x12', '2026-06-30', 'Ubezpieczenie OC (roczne)', 4100),
+    ex('x13', '2026-07-15', 'Wsparcie prawne: umowa ramowa', 3300),
+    ex('x14', '2026-08-20', 'Narzędzie do wycen (licencja)', 1900),
+    ex('x15', '2026-09-08', 'Dojazdy: prezentacja przed komisją', 1240),
+    ex('x16', '2026-09-30', 'Wynajem sali na prezentację ofertową', 1600),
+    ex('x17', '2026-10-20', 'Materiały szkoleniowe dla audytorów', 900),
+  );
+
+  /* fazy roku, kamienie milowe, trend wskaźników */
+  D.meta.phases = [
+    { id: 'f1', name: 'Przygotowanie oferty i zespołu', start: '2026-01-05', end: '2026-02-27', note: 'Zespół audytorów, wzór NDA, wybór dostawcy loggerów i szablon oferty.' },
+    { id: 'f2', name: 'Pilotaż metodologii', start: '2026-03-02', end: '2026-04-24', note: 'Protokół audytu w wersji 1.1 po wizytach w 3 placówkach pilotażowych.' },
+    { id: 'f3', name: 'Pozyskanie klientów i umowy', start: '2026-05-04', end: '2026-09-30', note: 'Prezentacje oferty dla 9 sieci, zapytanie ofertowe na 22 zlecenia i budżet 148 tys. zł.' },
+    { id: 'f4', name: 'Przygotowanie badania jesiennego', start: '2026-10-01', end: '2026-11-01', note: 'Umowa ramowa, zespół projektu, harmonogram fal i zamówienie loggerów.' },
+    { id: 'f5', name: 'Badanie jesienne: 21 sieci', start: '2026-11-02', end: '2026-12-18', note: 'Bieżące badanie terenowe, analiza danych i raporty dla klientów.' },
+    { id: 'f6', name: 'Cykl raportowy i edycja wiosenna 2027', start: '2026-12-21', end: '2027-02-26', note: 'Rozliczenie, raporty miesięczne, kalibracje i planowanie kolejnej edycji.' },
+  ];
+  D.meta.milestones = [
+    { id: 'ms1', date: '2026-02-27', title: 'Oferta i zespół gotowe' },
+    { id: 'ms2', date: '2026-04-23', title: 'Protokół v1.1 zatwierdzony' },
+    { id: 'ms3', date: '2026-07-10', title: 'Przegląd półroczny' },
+    { id: 'ms4', date: '2026-09-30', title: 'Budżet 148 tys. zł zatwierdzony' },
+    { id: 'ms5', date: '2026-10-08', title: 'Umowa ramowa podpisana' },
+    { id: 'ms6', date: '2026-11-02', title: 'Start badania jesiennego' },
+    { id: 'ms7', date: '2026-12-18', title: 'Prezentacje wyników' },
+    { id: 'ms8', date: '2027-02-26', title: 'Koniec cyklu raportowego' },
+  ];
+  D.meta.kpiHistory = {
+    k2: [['2026-03', 4.1], ['2026-04', 4.2], ['2026-05', 4.2], ['2026-06', 4.3], ['2026-07', 4.4], ['2026-08', 4.4], ['2026-09', 4.5], ['2026-10', 4.5]],
+    k3: [['2026-03', 100], ['2026-04', 100], ['2026-05', 92], ['2026-06', 100], ['2026-07', 100], ['2026-08', 95], ['2026-09', 100], ['2026-10', 100]],
+    k7: [['2026-03', 88], ['2026-04', 90], ['2026-05', 93], ['2026-06', 94], ['2026-07', 95], ['2026-08', 96], ['2026-09', 96], ['2026-10', 95]],
+  };
+  D.meta.project.horizon = '2027-02-26';
+
+  /* fazy i data zakończenia dla pozostałych zadań, znaczniki ukończenia */
+  Object.values(D.cards).forEach((c) => {
+    const l = D.lists[c.listId];
+    if (!l || l.kind !== 'status' || c.stage) return;
+    if (!c.phase) c.phase = c.due && c.due > '2026-12-18' ? 'f6' : 'f5';
+    if (l.tone === 'done' && !c.closedAt) c.closedAt = (c.due || '2026-11-10') + 'T16:00:00';
+  });
+
   D.meta.sim = { today: DEMO_START, step: 0, log: [] };
   D.meta.seeded = { v: SEED_VERSION };
   return D;
@@ -1191,18 +1428,22 @@ const statusLists = () => sortBy(Object.values(S.lists).filter((l) => l.kind ===
 const listByTone = (tone) => statusLists().find((l) => l.tone === tone) || null;
 const cardsOf = (lid) => sortBy(Object.values(S.cards).filter((c) => c.listId === lid && !c.archived), (c) => c.pos);
 const isTask = (c) => !c.archived && !c.stage && !!S.lists[c.listId] && S.lists[c.listId].kind === 'status' && !S.lists[c.listId].archived;
-const taskCards = () => Object.values(S.cards).filter(isTask);
+const allTasks = () => Object.values(S.cards).filter(isTask);
+/* okres zadania: historia (hist), plan po zakończeniu bieżącego badania (termin późniejszy niż koniec projektu) albo bieżące */
+const taskPeriod = (c) => { if (c.hist) return 'past'; const e = project().end; return c.due && e && c.due > e ? 'future' : 'now'; };
+const taskCards = () => allTasks().filter((c) => taskPeriod(c) === 'now');
+const tasksOfPeriod = (p) => (p === 'all' ? allTasks() : allTasks().filter((c) => taskPeriod(c) === p));
 const stageCards = () => sortBy(Object.values(S.cards).filter((c) => !c.archived && c.stage), (c) => c.stage);
 const briefCards = () => sortBy(Object.values(S.cards).filter((c) => !c.archived && S.lists[c.listId] && S.lists[c.listId].kind === 'brief'), (c) => c.pos);
 const costCards = () => sortBy(Object.values(S.cards).filter((c) => !c.archived && S.lists[c.listId] && S.lists[c.listId].kind === 'cost'), (c) => c.pos);
 const meetingsSorted = () => sortBy(Object.values(S.meetings), (m) => m.date + ' ' + m.start);
-const risksSorted = () => sortBy(Object.values(S.risks), (r) => -(r.p * r.w) || r.code);
+const risksSorted = () => sortBy(Object.values(S.risks), (r) => (r.status === 'closed' ? 1000 : 0) - r.p * r.w);
 const labelOf = (board, id) => ((board || mainBoard() || {}).labels || []).find((l) => l.id === id);
 const cardTone = (c) => (S.lists[c.listId] || {}).tone || null;
 const isHoldList = (l) => !!l && l.tone === 'hold';
 const isDoneList = (l) => !!l && l.tone === 'done';
 const boardCards = () => taskCards();
-const allActiveCards = () => taskCards();
+const allActiveCards = () => allTasks();
 const nextPos = (arr) => (arr.length ? arr[arr.length - 1].pos + 1024 : 1024);
 const decisionsPending = () => sortBy(Object.values(S.cards).filter((c) => !c.archived && c.decision && c.decision.status === 'pending'), (c) => c.decision.asked || '');
 const decisionsResolved = () => sortBy(Object.values(S.cards).filter((c) => !c.archived && c.decision && c.decision.status !== 'pending'), (c) => c.decision.at || '').reverse();
@@ -1251,8 +1492,33 @@ function setStatus(card, listId, by = ui.me) {
   const from = (S.lists[card.listId] || {}).title || '—';
   card.listId = listId; card.boardId = list.boardId; card.pos = nextPos(cardsOf(listId).filter((c) => c.id !== card.id));
   card.done = list.tone === 'done';
+  card.closedAt = card.done ? nowIso() : null;
   card.updated = nowIso();
   logEvent(card, `zmieniono status: „${from}” → „${list.title}”`, by);
+  if (card.done && card.series && card.series.rolling && !card.spawned) spawnNext(card, by);
+}
+/* zadania cykliczne */
+const RECUR_LABEL = { week: 'co tydzień', fortnight: 'co 2 tygodnie', month: 'co miesiąc', quarter: 'co kwartał' };
+function recurNext(d, every) {
+  const dt = parseYmd(d);
+  if (every === 'week') dt.setDate(dt.getDate() + 7);
+  else if (every === 'fortnight') dt.setDate(dt.getDate() + 14);
+  else if (every === 'month') dt.setMonth(dt.getMonth() + 1);
+  else if (every === 'quarter') dt.setMonth(dt.getMonth() + 3);
+  return ymd(dt);
+}
+function spawnNext(card, by) {
+  const todo = listByTone('todo'); if (!todo) return;
+  let nd = recurNext(card.due || todayStr(), card.series.every);
+  while (nd <= todayStr()) nd = recurNext(nd, card.series.every);
+  const id = uid('c'); const cp = clone(card);
+  Object.assign(cp, { id, listId: todo.id, boardId: todo.boardId, pos: nextPos(cardsOf(todo.id)), due: nd, done: false, closedAt: null, spawned: false, hist: false, comments: [], created: nowIso(), updated: nowIso(), title: card.title.replace(/(\d+)\s*$/, (m, n) => String(Number(n) + 1)) });
+  delete cp.decision; delete cp.source;
+  (cp.checklists || []).forEach((cl) => { cl.id = uid('k'); cl.items.forEach((i) => { i.id = uid('ci'); i.done = false; }); });
+  S.cards[id] = cp; card.spawned = true;
+  logEvent(card, `utworzono kolejne zadanie cykliczne (termin ${fmtLong(nd)})`, by);
+  logEvent(cp, 'zadanie cykliczne: powstało po zakończeniu poprzedniego', by);
+  if (typeof toast === 'function') toast(`Powstało kolejne zadanie cykliczne na ${fmtShort(nd)}`);
 }
 function deleteCard(id) { delete S.cards[id]; for (const m of Object.values(S.meetings)) for (const it of m.items || []) if (it.cardId === id) it.cardId = null; }
 function exportJSON() { return JSON.stringify({ app: 'Menedżerski Panel Zarządzania', version: 1, exported: new Date().toISOString(), data: S }, null, 2); }
@@ -1270,7 +1536,7 @@ function importJSON(text) {
 
 const ui = {
   view: 'overview', me: 'boss', meChosen: false, navOpen: false,
-  tf: { q: '', status: '', member: '', due: '', label: '', group: 'status', collapsed: {}, open: false },
+  tf: { q: '', status: '', member: '', due: '', label: '', phase: '', period: 'now', group: 'status', collapsed: {}, open: false },
   cardId: null, meetingId: null, strategyTab: 'pestel', calMonth: null, plannerMode: 'month', focus: null,
 };
 const PERSIST = ['view', 'me', 'meChosen', 'plannerMode', 'strategyTab'];
@@ -1442,13 +1708,15 @@ const TONE_NAME = { todo: 'Do zrobienia', progress: 'W trakcie', done: 'Zrobione
 const ownerNames = (c) => (c.members || []).map(firstName).join(', ');
 
 /* ---------- filtry ---------- */
-const tfActive = () => !!(ui.tf.q || ui.tf.status || ui.tf.member || ui.tf.due || ui.tf.label);
+const tfActive = () => !!(ui.tf.q || ui.tf.status || ui.tf.member || ui.tf.due || ui.tf.label || ui.tf.phase);
+const monthTitle = (ym) => { const s = MONTHS[Number(ym.slice(5, 7)) - 1]; return `${s.charAt(0).toUpperCase()}${s.slice(1)} ${ym.slice(0, 4)}`; };
 function taskMatches(c) {
   const f = ui.tf;
   if (f.q && !norm(c.title + ' ' + (c.desc || '') + ' ' + ownerNames(c)).includes(norm(f.q))) return false;
   if (f.status && c.listId !== f.status) return false;
   if (f.member === '_none' ? (c.members || []).length : f.member && !(c.members || []).includes(f.member)) return false;
   if (f.label && !(c.labels || []).includes(f.label)) return false;
+  if (f.phase && c.phase !== f.phase) return false;
   if (f.due) {
     const ds = dueState(c); const d = c.due ? diffDays(c.due, todayStr()) : null;
     if (f.due === 'overdue' && ds !== 'overdue') return false;
@@ -1488,7 +1756,7 @@ function taskRow(c) {
 }
 
 function tasksBodyHTML() {
-  const all = taskCards();
+  const all = tasksOfPeriod(ui.tf.period || 'now');
   const list = all.filter(taskMatches);
   const g = ui.tf.group;
   let groups = [];
@@ -1506,10 +1774,15 @@ function tasksBodyHTML() {
       { k: 'n', title: 'Bez terminu', rows: b((c) => !c.due && !isCardClosed(c)) },
       { k: 'z', title: 'Zakończone', tone: 'done', rows: b(isCardClosed) },
     ];
+  } else if (g === 'miesiac') {
+    const by = {};
+    list.forEach((c) => { const k = (c.due || '0000-00').slice(0, 7); (by[k] = by[k] || []).push(c); });
+    const keys = Object.keys(by).sort(); if (ui.tf.period === 'past') keys.reverse();
+    groups = keys.map((k) => ({ k, title: k === '0000-00' ? 'Bez terminu' : monthTitle(k), rows: by[k] }));
   } else groups = [{ k: 'all', title: 'Wszystkie zadania', rows: list }];
   const rows = groups.filter((x) => x.rows.length || (g === 'status' && !tfActive())).map((x) => {
     const done = x.rows.filter(isCardClosed).length; const col = ui.tf.collapsed[g + x.k];
-    const body = sortBy(x.rows, (c) => 0).sort(byDue).map(taskRow).join('');
+    const body = x.rows.slice().sort(ui.tf.period === 'past' ? (a, b) => byDue(b, a) : byDue).map(taskRow).join('');
     return `<tbody class="grp-body"><tr class="grp tone-${x.tone || 'none'}" data-act="grp-toggle" data-k="${g + x.k}" tabindex="0" data-enter="grp-toggle" aria-expanded="${!col}"><td colspan="6"><span class="grp-h">${ico(col ? 'chevr' : 'chevd')}${x.av ? avatar(x.av, 'xs') : ''}<b>${esc(x.title)}</b><span class="count">${x.rows.length}</span>${x.rows.length ? `<small>${done} z ${x.rows.length} zakończonych</small>` : ''}</span></td></tr>${col ? '' : body || `<tr><td colspan="6" class="muted empty-row">Brak zadań w tej grupie.</td></tr>`}</tbody>`;
   }).join('');
   return `<table class="tbl task-tbl"><thead><tr><th>Zadanie</th><th>Status</th><th>Odpowiedzialni</th><th>Obszar</th><th>Termin</th><th>Postęp</th></tr></thead>${rows || '<tbody><tr><td colspan="6"><div class="empty-note">Żadne zadanie nie pasuje do filtrów.</div></td></tr></tbody>'}</table>
@@ -1518,19 +1791,22 @@ function tasksBodyHTML() {
 const refreshTasks = () => { const b = $('#tasks-body'); if (b) { b.innerHTML = tasksBodyHTML(); } };
 
 function renderTasksView() {
-  const f = ui.tf; const all = taskCards(); const lists = statusLists();
+  const f = ui.tf; const all = tasksOfPeriod(f.period || 'now'); const lists = statusLists();
+  const per = [['now', 'Bieżące'], ['future', 'Zaplanowane'], ['past', 'Historia'], ['all', 'Wszystkie']].map(([v, t]) => [v, t, tasksOfPeriod(v).length]);
   const seg = [['', 'Wszystkie', all.length]].concat(lists.map((l) => [l.id, l.title, all.filter((c) => c.listId === l.id).length]));
   const board = mainBoard() || { labels: [] };
   return `<div class="sheet flush">
     <div class="toolbar">
       <label class="search">${ico('search')}<input id="tf-q" type="search" placeholder="Szukaj zadania lub osoby…" value="${esc(f.q)}" data-inp="tf-q" aria-label="Szukaj zadania"></label>
-      <button class="btn sm tb-toggle" data-act="tf-toggle" aria-expanded="${!!f.open}">${ico('filter')} Filtry${['member', 'due', 'label'].filter((k) => f[k]).length ? ` <span class="count">${['member', 'due', 'label'].filter((k) => f[k]).length}</span>` : ''}</button>
+      <button class="btn sm tb-toggle" data-act="tf-toggle" aria-expanded="${!!f.open}">${ico('filter')} Filtry${['member', 'due', 'label', 'phase'].filter((k) => f[k]).length ? ` <span class="count">${['member', 'due', 'label', 'phase'].filter((k) => f[k]).length}</span>` : ''}</button>
+      <div class="seg seg-period" role="group" aria-label="Okres">${per.map(([v, t, n]) => `<button class="${(f.period || 'now') === v ? 'on' : ''}" data-act="tf-period" data-v="${v}" aria-pressed="${(f.period || 'now') === v}">${t} <small>${n}</small></button>`).join('')}</div>
       <div class="seg" role="group" aria-label="Status">${seg.map(([v, t, n]) => `<button class="${f.status === v ? 'on' : ''}" data-act="tf-status" data-v="${v}" aria-pressed="${f.status === v}">${esc(t)} <small>${n}</small></button>`).join('')}</div>
       <div class="tb-filters ${f.open ? 'open' : ''}">
       <select data-chg="tf-member" aria-label="Osoba"><option value="">Wszystkie osoby</option>${members().map((m) => `<option value="${m.id}" ${f.member === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}<option value="_none" ${f.member === '_none' ? 'selected' : ''}>Bez właściciela</option></select>
       <select data-chg="tf-due" aria-label="Termin">${[['', 'Każdy termin'], ['overdue', 'Po terminie'], ['week', 'Najbliższe 7 dni'], ['none', 'Bez terminu']].map(([v, t]) => `<option value="${v}" ${f.due === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
       <select data-chg="tf-label" aria-label="Obszar"><option value="">Wszystkie obszary</option>${board.labels.map((l) => `<option value="${l.id}" ${f.label === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select>
-      <label class="fld inline"><span>Grupuj:</span><select data-chg="tf-group" aria-label="Grupowanie">${[['status', 'wg statusu'], ['osoba', 'wg osoby'], ['termin', 'wg terminu'], ['brak', 'bez grupowania']].map(([v, t]) => `<option value="${v}" ${f.group === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <select data-chg="tf-phase" aria-label="Faza"><option value="">Wszystkie fazy</option>${(S.meta.phases || []).map((p) => `<option value="${p.id}" ${f.phase === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+      <label class="fld inline"><span>Grupuj:</span><select data-chg="tf-group" aria-label="Grupowanie">${[['status', 'wg statusu'], ['miesiac', 'wg miesiąca'], ['osoba', 'wg osoby'], ['termin', 'wg terminu'], ['brak', 'bez grupowania']].map(([v, t]) => `<option value="${v}" ${f.group === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       <span class="grow"></span>${btn('import-open', `${ico('upload')} Importuj z Excela`, 'sm')}
       </div>
     </div>
@@ -1543,7 +1819,9 @@ C['tf-due'] = (el) => { ui.tf.due = el.value; refreshTasks(); };
 C['tf-label'] = (el) => { ui.tf.label = el.value; refreshTasks(); };
 C['tf-group'] = (el) => { ui.tf.group = el.value; saveUi(); refreshTasks(); };
 A['tf-toggle'] = () => { ui.tf.open = !ui.tf.open; requestRender({ only: 'main' }); };
-A['tf-clear'] = () => { Object.assign(ui.tf, { q: '', status: '', member: '', due: '', label: '' }); requestRender({ only: 'main' }); };
+A['tf-clear'] = () => { Object.assign(ui.tf, { q: '', status: '', member: '', due: '', label: '', phase: '' }); requestRender({ only: 'main' }); };
+A['tf-period'] = (el) => { ui.tf.period = el.dataset.v; ui.tf.status = ''; ui.tf.group = el.dataset.v === 'now' ? 'status' : 'miesiac'; saveUi(); requestRender({ only: 'main' }); };
+C['tf-phase'] = (el) => { ui.tf.phase = el.value; refreshTasks(); };
 A['grp-toggle'] = (el) => { const k = el.dataset.k; ui.tf.collapsed[k] = !ui.tf.collapsed[k]; refreshTasks(); };
 K['grp-toggle'] = A['grp-toggle'];
 A.noop = () => {};
@@ -1923,6 +2201,7 @@ function cardModalHTML() {
   if (!c) { setTimeout(closeModal, 0); return ''; }
   const meet = c.source && S.meetings[c.source.meetingId];
   const list = S.lists[c.listId];
+  const ph = (S.meta.phases || []).find((p) => p.id === c.phase);
   const kindNote = c.stage ? `Etap ${c.stage}` : list && list.kind === 'brief' ? 'Założenia projektu' : list && list.kind === 'cost' ? 'Kosztorys' : 'Zadanie';
   const isTaskCard = isTask(c);
   const desc = descEditing
@@ -1952,10 +2231,11 @@ function cardModalHTML() {
     <header class="m-head">
       <div class="m-title-wrap"><textarea id="card-title" class="m-title" rows="1" maxlength="300" data-blur="card-title" data-enter="card-title" aria-label="Tytuł zadania">${esc(c.title)}</textarea></div>
       <button class="icon-btn" data-act="close-modal" aria-label="Zamknij">${ico('x')}</button>
-      <p class="m-sub">${kindNote}${isTaskCard && isCardClosed(c) ? ' · <span class="tag tag-ok">zakończone</span>' : ''}${meet ? ` · z ustalenia: <button class="lnk" data-act="open-meeting" data-id="${meet.id}">${esc(meet.title)}</button>` : ''}</p>
+      <p class="m-sub">${kindNote}${ph ? ` · faza: ${esc(ph.name)}` : ''}${c.closedAt && isCardClosed(c) ? ` · zakończono ${fmtShort(c.closedAt.slice(0, 10))}` : ''}${isTaskCard && isCardClosed(c) ? ' · <span class="tag tag-ok">zakończone</span>' : ''}${meet ? ` · z ustalenia: <button class="lnk" data-act="open-meeting" data-id="${meet.id}">${esc(meet.title)}</button>` : ''}</p>
     </header>
     <div class="props">
       ${isTaskCard || c.stage ? `<div class="prop"><span class="prop-l">Status</span>${isTaskCard ? `<select class="pill tone-${cardTone(c) || 'todo'}" data-chg="card-status" aria-label="Status">${statusLists().map((l) => `<option value="${l.id}" ${l.id === c.listId ? 'selected' : ''}>${esc(l.title)}</option>`).join('')}</select>` : `<label class="chk"><input type="checkbox" data-chg="card-done" ${c.done ? 'checked' : ''}><span>Etap ukończony</span></label>`}</div>` : ''}
+      ${isTaskCard ? `<div class="prop"><span class="prop-l">Powtarzanie</span><select data-chg="card-recur" aria-label="Powtarzanie">${[['', 'Brak'], ['week', 'Co tydzień'], ['fortnight', 'Co 2 tygodnie'], ['month', 'Co miesiąc'], ['quarter', 'Co kwartał']].map(([v, t]) => `<option value="${v}" ${(c.series && c.series.rolling ? c.series.every : '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>${c.series && !c.series.rolling ? `<small class="muted">↻ ${esc(c.series.label || 'cykliczne')}, zaplanowane z góry</small>` : c.series ? '<small class="muted">Po zakończeniu powstanie kolejne</small>' : ''}</div>` : ''}
       <div class="prop"><span class="prop-l">Termin</span><div class="row gap"><input type="date" value="${c.due || ''}" data-chg="card-due" aria-label="Termin">${c.due ? `<button class="icon-btn sm" data-act="due-clear" aria-label="Usuń termin">${ico('x')}</button>` : ''}</div></div>
       <div class="prop"><span class="prop-l">Odpowiedzialni</span><div class="row gap wrap">${(c.members || []).map((id) => `<span class="mem-chip">${avatar(id, 'sm')}<span>${esc(firstName(id))}</span></span>`).join('')}<button class="icon-btn add" data-act="cp-members" aria-label="Zmień odpowiedzialnych">${ico((c.members || []).length ? 'edit' : 'plus')}</button></div></div>
       <div class="prop"><span class="prop-l">Obszar</span><div class="row gap wrap">${lbls.map((l) => `<span class="area lbl-${l.color}">${esc(l.name)}</span>`).join('')}<button class="icon-btn add" data-act="cp-labels" aria-label="Zmień obszar">${ico(lbls.length ? 'edit' : 'plus')}</button></div></div>
@@ -1986,6 +2266,12 @@ A['desc-cancel'] = () => { descEditing = false; descDraft = null; renderModal();
 K['desc-cancel'] = A['desc-cancel'];
 A['desc-save'] = () => { const c = curCard(); const ta = $('#card-desc'); if (c && ta) { c.desc = ta.value.trim(); touchCard(c); } descEditing = false; descDraft = null; commit(); };
 C['card-status'] = (el) => { const c = curCard(); c.prevListId = c.listId; setStatus(c, el.value); commit(); };
+C['card-recur'] = (el) => {
+  const c = curCard();
+  if (!el.value) { if (c.series && c.series.rolling) { delete c.series; logEvent(c, 'wyłączono powtarzanie zadania'); } }
+  else { c.series = { id: (c.series && c.series.id) || uid('s'), every: el.value, label: RECUR_LABEL[el.value], rolling: true }; c.spawned = false; logEvent(c, `włączono powtarzanie: ${RECUR_LABEL[el.value]}`); }
+  afterCardChange(c);
+};
 C['card-done'] = (el) => { const c = curCard(); c.done = el.checked; logEvent(c, c.done ? 'oznaczono jako ukończone' : 'cofnięto ukończenie'); afterCardChange(c); };
 C['card-due'] = (el) => { const c = curCard(); c.due = el.value || null; logEvent(c, c.due ? `ustalono termin: ${fmtLong(c.due)}` : 'usunięto termin'); afterCardChange(c); };
 A['due-clear'] = () => { const c = curCard(); c.due = null; logEvent(c, 'usunięto termin'); afterCardChange(c); };
@@ -2200,9 +2486,9 @@ function dayItems(day) {
   return sortBy(items, (x) => x.t);
 }
 function itemChip(it) {
-  if (it.k === 'm') return `<button class="ev ev-meet ${it.m.status === 'done' ? 'is-done' : ''}" data-act="open-meeting" data-id="${it.m.id}" title="${esc(it.m.title)} · ${it.m.start}–${it.m.end} · ${esc(it.m.room)}"><i>${it.m.start}</i> ${esc(it.m.title)}</button>`;
+  if (it.k === 'm') return `<button class="ev ev-meet ${it.m.status === 'done' ? 'is-done' : ''}" data-act="open-meeting" data-id="${it.m.id}" title="${esc(it.m.title)} · ${it.m.start}–${it.m.end} · ${esc(it.m.room)}"><i>${it.m.start}</i> ${it.m.series ? '↻ ' : ''}${esc(it.m.title)}</button>`;
   const ds = dueState(it.c);
-  return `<button class="ev ev-card due-${ds}" data-act="open-card" data-card="${it.c.id}" title="Termin karty: ${esc(it.c.title)}">${ico('clock')} ${esc(it.c.title)}</button>`;
+  return `<button class="ev ev-card due-${ds}" data-act="open-card" data-card="${it.c.id}" title="Termin karty: ${esc(it.c.title)}">${ico('clock')} ${it.c.series ? '↻ ' : ''}${esc(it.c.title)}</button>`;
 }
 function plannerMonth(ym) {
   const days = monthGrid(ym); const today = todayStr();
@@ -2224,7 +2510,7 @@ function plannerAgenda() {
   for (let i = 0; i < 62; i++) { const d = addDays(start, i); if (dayItems(d).length) dates.push(d); }
   if (!dates.length) return '<div class="empty-note">Brak spotkań i terminów w tym okresie. Dodaj spotkanie przyciskiem „Nowe spotkanie”.</div>';
   return `<div class="agenda">${dates.map((d) => `<section><h3>${fmtDow(d)}, ${fmtLong(d)}${d === todayStr() ? ' <span class="tag tag-acc">dziś</span>' : ''}</h3>${dayItems(d).map((it) => it.k === 'm'
-    ? `<button class="ag-row" data-act="open-meeting" data-id="${it.m.id}"><span class="ag-time">${it.m.start}–${it.m.end}</span><span class="ag-t"><b>${esc(it.m.title)}</b><small>${ico('pin')} ${esc(it.m.room)} · ${(it.m.participants || []).length} ${plural((it.m.participants || []).length, 'osoba', 'osoby', 'osób')}</small></span><span class="av-stack">${avatarStack(it.m.participants, 'sm')}</span></button>`
+    ? `<button class="ag-row" data-act="open-meeting" data-id="${it.m.id}"><span class="ag-time">${it.m.start}–${it.m.end}</span><span class="ag-t"><b>${esc(it.m.title)}</b><small>${ico('pin')} ${esc(it.m.room)} · ${(it.m.participants || []).length} ${plural((it.m.participants || []).length, 'osoba', 'osoby', 'osób')}${it.m.series ? ` · ↻ ${esc(it.m.series.label || '')}` : ''}</small></span><span class="av-stack">${avatarStack(it.m.participants, 'sm')}</span></button>`
     : `<button class="ag-row" data-act="open-card" data-card="${it.c.id}"><span class="ag-time">termin</span><span class="ag-t"><b>${esc(it.c.title)}</b><small>${ico('board')} ${esc((S.lists[it.c.listId] || {}).title || '')}</small></span><span class="av-stack">${avatarStack(it.c.members, 'sm')}</span></button>`).join('')}</section>`).join('')}</div>`;
 }
 function roomsPanel() {
@@ -2534,18 +2820,21 @@ const hasCriterion = (c) => (c.checklists || []).some((cl) => cl.items.length) |
 
 function budgetInfo() {
   const b = S.meta.budget || { estimate: 0, expenses: [], tolerance: 10 };
-  const actual = sum(b.expenses || [], (e) => Number(e.amount) || 0);
   const pj = project();
+  const cur = (b.expenses || []).filter((e) => !pj.start || (e.date || '') >= pj.start);
+  const before = (b.expenses || []).filter((e) => pj.start && (e.date || '') < pj.start);
+  const actual = sum(cur, (e) => Number(e.amount) || 0);
   const total = pj.start && pj.end ? Math.max(1, diffDays(pj.end, pj.start) + 1) : 0;
   const elapsed = total ? clamp(diffDays(todayStr(), pj.start) + 1, 0, total) : 0;
   const timePct = total ? Math.round((elapsed / total) * 100) : 0;
   const usedPct = b.estimate ? Math.round((actual / b.estimate) * 100) : 0;
-  return { estimate: b.estimate || 0, actual, usedPct, timePct, pace: usedPct - timePct, tolerance: b.tolerance ?? 10, yearly: b.yearly || 0, left: (b.estimate || 0) - actual, n: (b.expenses || []).length };
+  return { estimate: b.estimate || 0, actual, usedPct, timePct, pace: usedPct - timePct, tolerance: b.tolerance ?? 10, yearly: b.yearly || 0, left: (b.estimate || 0) - actual, n: cur.length, before: sum(before, (e) => Number(e.amount) || 0), nBefore: before.length };
 }
 function agreementsInfo() {
   let total = 0, conv = 0;
+  const start = project().start || '0000-00-00';
   for (const m of Object.values(S.meetings)) {
-    if (!(m.status === 'done' || m.date <= todayStr())) continue;
+    if (m.date < start || !(m.status === 'done' || m.date <= todayStr())) continue;
     for (const it of m.items || []) { total++; if (it.cardId) conv++; }
   }
   return { total, conv, pct: total ? Math.round((conv / total) * 100) : null };
@@ -2571,7 +2860,7 @@ function taskStats() {
   let ct = 0, cd = 0; tasks.forEach((c) => { const p = cardProgress(c); ct += p.total; cd += p.done; });
   const byMember = members().map((m) => {
     const mine = open.filter((c) => (c.members || []).includes(m.id));
-    return { m, open: mine.length, overdue: mine.filter((c) => dueState(c) === 'overdue').length, done: tasks.filter((c) => isCardClosed(c) && (c.members || []).includes(m.id)).length };
+    return { m, open: mine.length, overdue: mine.filter((c) => dueState(c) === 'overdue').length, done: allTasks().filter((c) => isCardClosed(c) && (c.members || []).includes(m.id)).length };
   });
   return { tasks, by, open, overdue: open.filter((c) => dueState(c) === 'overdue'), ct, cd, byMember, upcoming: sortBy(open.filter((c) => c.due), (c) => c.due + norm(c.title)).slice(0, 6) };
 }
@@ -2717,7 +3006,7 @@ function attentionItems() {
     const e = kpiEval(k);
     if (e.st === 'off') items.push({ sev: 'med', ico: 'target', title: k.name, detail: `Obecnie ${e.cur}${k.unit ? ' ' + k.unit : ''}, cel ${k.mode === 'atmost' ? '≤' : '≥'} ${k.target}${k.unit ? ' ' + k.unit : ''}`, kind: 'Wskaźnik poniżej celu', btn: ['Karta wyników', 'goto-view', 'data-v="scorecard"'] });
   });
-  meetingsSorted().filter((m) => m.date <= today).forEach((m) => (m.items || []).filter((it) => !it.cardId).forEach((it) => {
+  meetingsSorted().filter((m) => m.date <= today && m.date >= (project().start || '0000')).forEach((m) => (m.items || []).filter((it) => !it.cardId).forEach((it) => {
     items.push({ sev: 'med', ico: 'calendar', title: it.text, detail: `Ustalenie ze spotkania „${m.title}” (${fmtShort(m.date)}) nie ma zadania · ${firstName(it.owner)}${it.due ? ', termin ' + fmtShort(it.due) : ''}`, kind: 'Ustalenie bez zadania', btn: ['Utwórz zadanie', 'ag-make-card', `data-m="${m.id}" data-id="${it.id}"`] });
   }));
   (S.meta.plan ? S.meta.plan.rows : []).filter((r) => !r.done && r.due && r.due < today).forEach((r) => {
@@ -2728,7 +3017,7 @@ function attentionItems() {
 }
 
 A['show-tasks'] = (el) => {
-  Object.assign(ui.tf, { q: '', status: '', member: el.dataset.f === 'owner' ? '_none' : '', due: el.dataset.f === 'due' ? 'none' : '', label: '' });
+  Object.assign(ui.tf, { q: '', status: '', member: el.dataset.f === 'owner' ? '_none' : '', due: el.dataset.f === 'due' ? 'none' : '', label: '', phase: '', period: 'now', group: 'status' });
   setView('tasks');
 };
 A['ag-make-card'] = (el) => {
@@ -2793,7 +3082,7 @@ function renderTeamView() {
     <div class="people">${cards}</div>
     ${orphans.length ? `<section class="panel"><h2 class="ph">${ico('warn')}Zadania bez właściciela <span class="count">${orphans.length}</span></h2><ul class="p-tasks wide">${orphans.map((c) => `<li><button data-act="open-card" data-card="${c.id}"><span class="t-text">${esc(c.title)}</span><span class="pt-r">${c.due ? `<span class="due due-${dueState(c)}">${ico('clock')}${fmtShort(c.due)}</span>` : ''}<span class="tag tag-warn">przypisz</span></span></button></li>`).join('')}</ul></section>` : ''}</div>`;
 }
-A['person-tasks'] = (el) => { Object.assign(ui.tf, { q: '', status: '', member: el.dataset.id, due: '', label: '' }); closePop(); setView('tasks'); };
+A['person-tasks'] = (el) => { Object.assign(ui.tf, { q: '', status: '', member: el.dataset.id, due: '', label: '', phase: '', period: 'now', group: 'status' }); closePop(); setView('tasks'); };
 
 function renderProjectView() {
   const pj = project(); const b = mainBoard();
@@ -2810,6 +3099,135 @@ function renderProjectView() {
     ${costs.length ? `<section class="panel wide"><h2 class="ph">Dokumenty kosztorysu</h2><div class="brief">${costs.map((c) => `<button class="brief-c" data-act="open-card" data-card="${c.id}"><b>${esc(c.title)}</b>${c.desc ? `<div class="rich">${rich(c.desc)}</div>` : ''}${(c.attachments || []).length ? `<small class="muted">${ico('clip')} ${c.attachments.map((a) => esc(a.name)).join(', ')}</small>` : ''}</button>`).join('')}</div></section>` : ''}
   </div>`;
 }
+
+'use strict';
+/* Menedżerski Panel Zarządzania — Historia i plan: oś roku 2026, aktywność miesiąc po miesiącu, trend wskaźników i plan na 3 miesiące */
+
+const monthsRange = (from, to) => {
+  const out = []; let [y, m] = from.split('-').map(Number); const [ty, tm] = to.split('-').map(Number);
+  while (y < ty || (y === ty && m <= tm)) { out.push(`${y}-${pad(m)}`); m++; if (m > 12) { m = 1; y++; } }
+  return out;
+};
+const monthShort = (ym) => MON_SHORT[Number(ym.slice(5, 7)) - 1] + (ym.endsWith('-01') ? ' ' + ym.slice(2, 4) : '');
+const monthLabel = (ym) => { const s = MONTHS[Number(ym.slice(5, 7)) - 1]; return `${s.charAt(0).toUpperCase()}${s.slice(1)} ${ym.slice(0, 4)}`; };
+const kfmt = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace('.', ',').replace(',0', '')}k` : String(Math.round(n)));
+const lastDayOf = (ym) => { const [y, m] = ym.split('-').map(Number); return ymd(new Date(y, m, 0)); };
+const phaseTasks = (id) => allTasks().filter((c) => c.phase === id);
+
+function histData() {
+  const horizon = project().horizon || '2027-02-26';
+  const months = monthsRange('2026-01', horizon.slice(0, 7));
+  const z = () => Object.fromEntries(months.map((m) => [m, 0]));
+  const done = z(), plan = z(), md = z(), mp = z(), spend = z();
+  allTasks().forEach((c) => {
+    if (isCardClosed(c)) { const m = (c.closedAt || c.due || '').slice(0, 7); if (m in done) done[m]++; }
+    else if (c.due) { const m = c.due.slice(0, 7); if (m in plan) plan[m]++; }
+  });
+  Object.values(S.meetings).forEach((m) => { const k = m.date.slice(0, 7); if (!(k in md)) return; if (m.status === 'done') md[k]++; else mp[k]++; });
+  (S.meta.budget.expenses || []).forEach((e) => { const k = (e.date || '').slice(0, 7); if (k in spend) spend[k] += Number(e.amount) || 0; });
+  return { months, done, plan, md, mp, spend, horizon, curM: todayStr().slice(0, 7) };
+}
+
+function monthChart(title, d, solid, light, fmt, legend) {
+  const max = Math.max(1, ...d.months.map((m) => (solid[m] || 0) + (light ? light[m] || 0 : 0)));
+  return `<div class="mc"><h4>${title}</h4><div class="mc-bars">${d.months.map((m) => {
+    const a = solid[m] || 0, b = light ? light[m] || 0 : 0;
+    return `<div class="mc-col ${m === d.curM ? 'cur' : ''}" title="${monthLabel(m)}: ${fmt(a)}${b ? ` + ${fmt(b)} zaplanowane` : ''}"><span class="mc-v">${a + b ? fmt(a + b) : ''}</span><span class="mc-stack"><i class="mc-b plan" style="height:${(b / max) * 100}%"></i><i class="mc-b" style="height:${(a / max) * 100}%"></i></span><small>${monthShort(m)}</small></div>`;
+  }).join('')}</div><p class="mc-leg"><i class="lg-s"></i>${legend[0]}${light ? `<i class="lg-p"></i>${legend[1]}` : ''}</p></div>`;
+}
+
+function yearGantt(d) {
+  const first = d.months[0] + '-01', last = lastDayOf(d.months[d.months.length - 1]);
+  const total = diffDays(last, first) + 1; const today = todayStr();
+  const pos = (s) => (clamp(diffDays(s, first), 0, total) / total) * 100;
+  const hdr = d.months.map((m) => `<span style="flex:${diffDays(lastDayOf(m), m + '-01') + 1}">${monthShort(m)}</span>`).join('');
+  const rows = (S.meta.phases || []).map((p) => {
+    const ts = phaseTasks(p.id); const dn = ts.filter(isCardClosed).length;
+    const st = p.end < today ? 'done' : p.start <= today ? 'act' : 'next';
+    return `<button class="yl-row" data-act="phase-open" data-id="${p.id}" title="${esc(p.name)}: ${fmtShort(p.start)} – ${fmtShort(p.end)}"><span class="yl-l"><b>${esc(p.name)}</b><small>${fmtShort(p.start)} – ${fmtShort(p.end)}</small></span><span class="yl-track"><i class="yl-bar st-${st}" style="left:${pos(p.start)}%;width:${Math.max(1.2, pos(p.end) - pos(p.start) + 100 / total)}%"><em>${ts.length ? `${dn}/${ts.length}` : ''}</em></i></span></button>`;
+  }).join('');
+  const ms = (S.meta.milestones || []).map((m) => `<i class="yl-ms" style="left:${pos(m.date)}%" title="${fmtLong(m.date)}: ${esc(m.title)}"></i>`).join('');
+  const todayPos = today >= first && today <= last ? pos(today) : null;
+  return `<div class="yl"><div class="yl-head"><span class="yl-l"></span><span class="yl-months">${hdr}</span></div><div class="yl-body">${rows}
+    <div class="yl-row yl-msrow"><span class="yl-l"><b>Kamienie milowe</b><small>${(S.meta.milestones || []).length} dat</small></span><span class="yl-track">${ms}</span></div>
+    ${todayPos !== null ? `<i class="yl-today" style="left:calc(var(--yl-label) + (100% - var(--yl-label)) * ${(todayPos / 100).toFixed(4)})" title="Dziś"></i>` : ''}</div></div>`;
+}
+
+function sparkline(row, pts) {
+  const live = row.auto ? autoKpi(row.auto) : row.current;
+  const all = pts.slice(); if (live !== null && live !== undefined) all.push(['teraz', live]);
+  const vals = all.map((p) => p[1]); const lo = Math.min(...vals, row.target), hi = Math.max(...vals, row.target); const rng = (hi - lo) || 1;
+  const W = 150, H = 44, pad = 5;
+  const x = (i) => pad + (i / Math.max(1, all.length - 1)) * (W - 2 * pad), y = (v) => H - pad - ((v - lo) / rng) * (H - 2 * pad);
+  const path = all.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ');
+  const ok = row.mode === 'atmost' ? live <= row.target : live >= row.target;
+  return `<div class="spark"><div class="spark-h"><span>${esc(row.name)}</span><b class="${live === null || live === undefined ? '' : ok ? 'ok' : 'bad'}">${live === null || live === undefined ? '—' : live}${esc(row.unit)}</b></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Trend: ${esc(row.name)}"><line x1="${pad}" x2="${W - pad}" y1="${y(row.target).toFixed(1)}" y2="${y(row.target).toFixed(1)}" stroke="var(--ink-3)" stroke-dasharray="3 3" stroke-width="1"/><path d="${path}" fill="none" stroke="var(--s1)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(all.length - 1).toFixed(1)}" cy="${y(vals[vals.length - 1]).toFixed(1)}" r="3.6" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/></svg>
+    <small>od ${all[0][1]}${esc(row.unit)} (${monthShort(all[0][0])}) · cel ${row.mode === 'atmost' ? '≤' : '≥'} ${row.target}${esc(row.unit)}</small></div>`;
+}
+
+function futureItems() {
+  const end = project().end || '9999-12-31';
+  const items = [];
+  allTasks().filter((c) => !isCardClosed(c) && c.due && c.due > end).forEach((c) => items.push({ k: 't', date: c.due, time: '99:99', c }));
+  Object.values(S.meetings).filter((m) => m.status !== 'done' && m.date > end).forEach((m) => items.push({ k: 'm', date: m.date, time: m.start, m }));
+  return sortBy(items, (i) => i.date + i.time);
+}
+const histFilter = { v: 'all' };
+function futureHTML() {
+  const items = futureItems().filter((i) => histFilter.v === 'all' || (histFilter.v === 'tasks' ? i.k === 't' : i.k === 'm'));
+  if (!items.length) return '<div class="empty-note">Brak zaplanowanych pozycji w tym wyborze.</div>';
+  const by = {}; items.forEach((i) => { (by[i.date.slice(0, 7)] = by[i.date.slice(0, 7)] || []).push(i); });
+  return Object.keys(by).sort().map((k) => `<h3 class="fm-h">${monthLabel(k)} <small>${by[k].length}</small></h3><ul class="fm">${by[k].map((i) => {
+    const series = i.k === 't' ? i.c.series : i.m.series;
+    const own = i.k === 't' ? i.c.members : i.m.participants;
+    return `<li><button data-act="${i.k === 't' ? 'open-card' : 'open-meeting'}" ${i.k === 't' ? `data-card="${i.c.id}"` : `data-id="${i.m.id}"`}><span class="fm-d"><b>${parseYmd(i.date).getDate()}</b><small>${DOW[dowIdx(i.date)]}</small></span><span class="fm-ic">${ico(i.k === 't' ? 'checksq' : 'calendar')}</span><span class="fm-t"><b>${esc(i.k === 't' ? i.c.title : i.m.title)}</b><small>${i.k === 'm' ? `${i.m.start}–${i.m.end} · ${esc(i.m.room)}` : 'zadanie'}${series ? ` · <span class="rec">↻ ${esc(series.label || '')}</span>` : ''}</small></span><span class="av-stack">${avatarStack((own || []).slice(0, 4), 'xs')}</span></button></li>`;
+  }).join('')}</ul>`).join('');
+}
+
+function renderHistoryView() {
+  const d = histData(); const today = todayStr();
+  const doneAll = allTasks().filter((c) => isCardClosed(c) && (c.closedAt || c.due || '9') <= today + 'T23:59:59');
+  const doneBefore = doneAll.filter((c) => c.hist).length;
+  const mDone = Object.values(S.meetings).filter((m) => m.status === 'done').length;
+  const mPlan = Object.values(S.meetings).filter((m) => m.status !== 'done' && m.date > (project().end || '')).length;
+  const exps = (S.meta.budget.expenses || []).filter((e) => (e.date || '') <= today);
+  const spendAll = sum(exps, (e) => Number(e.amount) || 0); const pjStart = project().start || '';
+  const spendBefore = sum(exps.filter((e) => e.date < pjStart), (e) => Number(e.amount) || 0);
+  const fut = futureItems(); const rec = fut.filter((i) => (i.k === 't' ? i.c.series : i.m.series)).length;
+  const tiles = [
+    ['Zadania zakończone w 2026', doneAll.length, `w tym ${doneBefore} przed startem badania jesiennego`],
+    ['Spotkania odbyte', mDone, `zaplanowanych po badaniu: ${mPlan}`],
+    ['Wydatki od stycznia', money(spendAll), `w tym ${money(spendBefore)} poza budżetem projektu`],
+    ['Plan na 3 miesiące', fut.length, `w tym ${rec} cyklicznych (↻)`],
+  ].map(([t, v, s]) => `<div class="tile"><span class="tile-t">${t}</span><b class="tile-v">${v}</b><small>${s}</small></div>`).join('');
+  const kpis = ['k2', 'k3', 'k7'].map((id) => { const row = (S.meta.scorecard.rows || []).find((r) => r.id === id); const pts = (S.meta.kpiHistory || {})[id]; return row && pts ? sparkline(row, pts) : ''; }).join('');
+  const phases = (S.meta.phases || []).map((p) => {
+    const ts = phaseTasks(p.id); const dn = ts.filter(isCardClosed).length; const st = p.end < today ? 'done' : p.start <= today ? 'act' : 'next';
+    const who = [...new Set(ts.flatMap((c) => c.members || []))];
+    const mt = Object.values(S.meetings).filter((m) => m.date >= p.start && m.date <= p.end).length;
+    return `<div class="ph-card st-${st}"><div class="ph-h"><span class="tag ${st === 'done' ? 'tag-ok' : st === 'act' ? 'tag-acc' : ''}">${{ done: 'zakończona', act: 'w toku', next: 'zaplanowana' }[st]}</span><small>${fmtShort(p.start)} – ${fmtShort(p.end)}</small></div><h3>${esc(p.name)}</h3><p>${esc(p.note || '')}</p>
+      <div class="ph-st"><span><b>${dn}/${ts.length}</b> zadań</span><span><b>${mt}</b> spotkań</span><span class="av-stack">${avatarStack(who, 'xs')}</span></div>${btn('phase-open', 'Zobacz zadania', 'sm', `data-id="${p.id}"`)}</div>`;
+  }).join('');
+  const msList = sortBy(S.meta.milestones || [], (m) => m.date).map((m) => `<li class="${m.date <= today ? 'past' : ''}"><i></i><b>${fmtShort(m.date)} ${m.date.slice(0, 4) !== '2026' ? m.date.slice(0, 4) : ''}</b> ${esc(m.title)}</li>`).join('');
+  return `<div class="page-grid">
+    <div class="tiles">${tiles}</div>
+    <section class="panel"><h2 class="ph">Oś roku: styczeń 2026 – luty 2027 <small>kliknij fazę, aby zobaczyć jej zadania</small></h2>${yearGantt(d)}<ul class="ms-list">${msList}</ul>
+      <ul class="legend inline"><li><i class="st-done"></i>zakończona</li><li><i class="st-act"></i>w toku</li><li><i class="st-next"></i>zaplanowana</li><li><i class="ms-dot"></i>kamień milowy</li></ul></section>
+    <section class="panel"><h2 class="ph">Aktywność miesiąc po miesiącu</h2>
+      <div class="mcharts">${monthChart('Zadania', d, d.done, d.plan, String, ['zakończone', 'zaplanowane'])}${monthChart('Spotkania', d, d.md, d.mp, String, ['odbyte', 'zaplanowane'])}${monthChart('Wydatki (zł)', d, d.spend, null, kfmt, ['wydatki'])}</div></section>
+    <div class="cols-2">
+      <section class="panel"><h2 class="ph">Trend wskaźników <small>pomiary co miesiąc, ostatni punkt: teraz</small></h2><div class="sparks">${kpis}</div></section>
+      <section class="panel"><h2 class="ph">Zaplanowane na najbliższe miesiące <small>po zakończeniu badania jesiennego</small></h2>
+        <div class="seg" role="group" aria-label="Pokaż">${[['all', 'Wszystko'], ['tasks', 'Zadania'], ['meet', 'Spotkania']].map(([v, t]) => `<button class="${histFilter.v === v ? 'on' : ''}" data-act="hist-filter" data-v="${v}" aria-pressed="${histFilter.v === v}">${t}</button>`).join('')}</div>
+        <div class="fm-wrap" id="fm-body">${futureHTML()}</div>
+        <p class="hint">↻ oznacza zadanie lub spotkanie cykliczne. Zadanie z włączonym powtarzaniem po zakończeniu tworzy kolejne samo; pozostałe są zaplanowane z góry.</p></section>
+    </div>
+    <section class="panel"><h2 class="ph">Fazy roku</h2><div class="ph-cards">${phases}</div></section>
+  </div>`;
+}
+A['phase-open'] = (el) => { Object.assign(ui.tf, { q: '', status: '', member: '', due: '', label: '', phase: el.dataset.id, period: 'all', group: 'miesiac' }); setView('tasks'); };
+A['hist-filter'] = (el) => { histFilter.v = el.dataset.v; requestRender({ only: 'main' }); };
 
 'use strict';
 /* Menedżerski Panel Zarządzania — ryzyka i macierz, PESTEL, SWOT, karta wyników, raport statusowy, plan działań, budżet */
@@ -3044,7 +3462,12 @@ A['plan-card'] = (el) => {
 /* ---------- budżet ---------- */
 function anBudget() {
   const b = S.meta.budget; const bi = budgetInfo();
-  const rows = (b.expenses || []).slice().sort((p, q) => (q.date || '').localeCompare(p.date || '')).map((e) => `<tr><td>${inpt(e.name, `data-t="exp" data-rid="${e.id}" data-f="name"`)}</td><td class="nw"><input class="cell" type="date" value="${e.date || ''}" data-chg="an-num" data-t="exp" data-rid="${e.id}" data-f="date" aria-label="Data"></td><td class="nw">${inpt(e.amount, `data-t="exp" data-rid="${e.id}" data-f="amount" data-num="1" aria-label="Kwota"`, 'number')} zł</td><td><button class="icon-btn" data-act="an-row-del" data-t="exp" data-rid="${e.id}" aria-label="Usuń wydatek">${ico('trash')}</button></td></tr>`).join('');
+  const pjStart = project().start || '';
+  const expRow = (e) => `<tr><td>${inpt(e.name, `data-t="exp" data-rid="${e.id}" data-f="name"`)}</td><td class="nw"><input class="cell" type="date" value="${e.date || ''}" data-chg="an-num" data-t="exp" data-rid="${e.id}" data-f="date" aria-label="Data"></td><td class="nw">${inpt(e.amount, `data-t="exp" data-rid="${e.id}" data-f="amount" data-num="1" aria-label="Kwota"`, 'number')} zł</td><td><button class="icon-btn" data-act="an-row-del" data-t="exp" data-rid="${e.id}" aria-label="Usuń wydatek">${ico('trash')}</button></td></tr>`;
+  const sorted = (b.expenses || []).slice().sort((p, q) => (q.date || '').localeCompare(p.date || ''));
+  const rows = sorted.filter((e) => (e.date || '') >= pjStart).map(expRow).join('');
+  const earlier = sorted.filter((e) => (e.date || '') < pjStart);
+  const earlierHTML = earlier.length ? `<details class="hist-exp"><summary>Wydatki sprzed projektu (styczeń – październik 2026): ${earlier.length} ${plural(earlier.length, 'pozycja', 'pozycje', 'pozycji')}, razem ${money(bi.before)}</summary><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Pozycja</th><th>Data</th><th>Kwota</th><th></th></tr></thead><tbody>${earlier.map(expRow).join('')}</tbody></table></div><p class="hint">Te wydatki dotyczą wcześniejszych faz roku (oferta, pilotaż, pozyskanie klientów) i nie wchodzą do budżetu projektu jesiennego.</p></details>` : '';
   return `<p class="lead">${ta(b.note, 'data-t="meta" data-k="budget.note"', 2)}</p>
     <div class="bud-grid">
       <label class="fld"><span>Budżet projektu (zł)</span>${inpt(b.estimate, 'data-t="meta" data-k="budget.estimate" data-num="1"', 'number')}</label>
@@ -3055,6 +3478,7 @@ function anBudget() {
     <p class="hint">${bi.n ? `Wydano ${bi.usedPct}% budżetu, a upłynęło ${bi.timePct}% czasu projektu (${bi.pace > 0 ? '+' : ''}${bi.pace} pp). Znacznik na pasku oznacza upływ czasu.` : 'Dodaj wydatki, aby zobaczyć tempo wydawania budżetu.'}</p>
     <h3 class="sub">Wydatki rzeczywiste</h3>
     ${rows ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Pozycja</th><th>Data</th><th>Kwota</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty-note">Nie zapisano jeszcze żadnych wydatków.</div>'}
+    ${earlierHTML}
     <div class="exp-add"><input id="exp-name" placeholder="Nazwa wydatku (np. paliwo)…" maxlength="120" data-enter="exp-add" aria-label="Nazwa wydatku"><input id="exp-amt" type="number" min="0" step="0.01" placeholder="Kwota (zł)" data-enter="exp-add" aria-label="Kwota"><input id="exp-date" type="date" value="${todayStr()}" aria-label="Data">${btn('exp-add', 'Dodaj wydatek', 'primary')}</div>`;
 }
 function expAdd() {
@@ -3070,7 +3494,7 @@ A['exp-add'] = expAdd; K['exp-add'] = expAdd;
 const NAV = [
   { group: 'Zarządzanie', items: ['overview', 'decisions', 'tasks', 'team', 'schedule'] },
   { group: 'Kontrola', items: ['risks', 'budget', 'scorecard', 'report'] },
-  { group: 'Analiza i plan', items: ['strategy', 'plan', 'project'] },
+  { group: 'Analiza i plan', items: ['history', 'strategy', 'plan', 'project'] },
 ];
 const VIEWS = {
   overview: { hash: 'przeglad', label: 'Przegląd', icon: 'gauge', title: 'Przegląd projektu', sub: () => `Stan na ${fmtLong(todayStr())}`, render: () => renderOverviewView() },
@@ -3082,6 +3506,7 @@ const VIEWS = {
   budget: { hash: 'budzet', label: 'Budżet', icon: 'coin', title: 'Budżet', sub: () => 'Szacunek wobec wydatków rzeczywistych', render: () => renderBudgetView() },
   scorecard: { hash: 'wyniki', label: 'Karta wyników', icon: 'target', title: 'Karta wyników', sub: () => 'Wskaźniki projektu: cel, wartość bieżąca i stan', render: () => renderScorecardView() },
   report: { hash: 'raport', label: 'Raport statusowy', icon: 'file', title: 'Raport statusowy', sub: () => `Stan na ${fmtLong(todayStr())}`, render: () => renderReportView() },
+  history: { hash: 'historia', label: 'Historia i plan', icon: 'trend', title: 'Historia i plan', sub: () => 'Od stycznia 2026 do lutego 2027: co się wydarzyło i co zaplanowano', render: () => renderHistoryView() },
   strategy: { hash: 'analiza', label: 'PESTEL i SWOT', icon: 'layers', title: 'PESTEL i SWOT', sub: () => 'Otoczenie projektu i analiza sytuacji', render: () => renderStrategyView() },
   plan: { hash: 'plan', label: 'Plan działań', icon: 'flag', title: 'Plan działań', sub: () => 'Re-baseline 14–28 listopada 2026', render: () => renderPlanView() },
   project: { hash: 'projekt', label: 'Karta projektu', icon: 'briefcase', title: 'Karta projektu', sub: () => 'Cel, zakres MVP, zespół i założenia', render: () => renderProjectView() },

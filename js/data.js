@@ -3,7 +3,7 @@
    Scenariusz: agencja badawcza realizuje „Badanie logistyki w sieciach handlowych” dla 21 zleceń z listy klientów
    (plik Excel „zlecenia_badania_logistyka”: 22 wiersze, po oczyszczeniu 21 unikalnych sieci). Osoby i wyniki są zmyślone. */
 
-const SEED_VERSION = 3;
+const SEED_VERSION = 4;
 const DEMO_START = '2026-11-16'; // poniedziałek rano: początek dnia demonstracyjnego
 
 const LABEL_COLORS = {
@@ -342,6 +342,189 @@ function makeSeed() {
     scopeIn: ['Audyty logistyki dostaw w 21 sieciach', 'Pomiary temperatury w łańcuchu chłodniczym (loggery)', 'Raport z rekomendacjami dla każdego klienta', 'Prezentacja wyników i ankieta klienta', 'Zbiorcze podsumowanie dla kierownictwa'],
     scopeOut: ['Wdrożenie rekomendacji w sieciach', 'Audyty magazynów centralnych', 'Badania poza Polską', 'Dodatkowe placówki ponad próbę (wycena osobno)'],
   };
+
+  /* ================= HISTORIA 2026 (styczeń – październik) ================= */
+  const ts = (md, h = '10:00') => `2026-${md}T${h}:00`;
+  const minusDays = (md, n) => { const d = new Date(`2026-${md}T12:00:00`); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T09:00:00`; };
+  const HIST = [
+    // [id, faza, tytuł, osoby, MM-DD, etykiety, opcje]
+    ['h01', 'f1', 'Analiza rynku badań logistycznych w handlu', ['ek'], '01-23', ['l_met'], { desc: 'Przegląd konkurencji, metod pomiaru i cen usług audytowych w handlu detalicznym.' }],
+    ['h02', 'f1', 'Budżet roczny 2026 i plan zatrudnienia', ['kw'], '01-16', ['l_klient']],
+    ['h03', 'f1', 'Zebranie wymagań od potencjalnych klientów (8 rozmów)', ['nd', 'kw'], '02-06', ['l_klient'], { cl: ['Rozmowy', ['Sieć convenience', 'Sieć dyskontowa', 'Drogeria', 'Sieć zoologiczna', 'Stacje paliw', 'Elektronika', 'Supermarkety', 'Hipermarkety']] }],
+    ['h04', 'f1', 'Szablon oferty badania (zakres, cennik, harmonogram)', ['kw', 'nd'], '02-13', ['l_klient'], { decision: { status: 'changes', q: 'Czy zatwierdzasz układ oferty badania?', by: 'nd', asked: '02-11', at: '02-12', note: 'Dodać wariant cenowy z dodatkowymi placówkami i skrócić opis metody.' } }],
+    ['h05', 'f1', 'Rekrutacja 3 audytorów terenowych', ['tz'], '02-20', ['l_klient'], { cl: ['Stanowiska', ['Audytor: region centralny', 'Audytor: region południowy', 'Audytor: region północny']] }],
+    ['h06', 'f1', 'Wybór dostawcy loggerów temperatury (3 oferty)', ['ml'], '02-26', ['l_data'], { decision: { status: 'approved', q: 'Czy zatwierdzasz dostawcę B (najlepszy stosunek ceny do dokładności)?', by: 'ml', asked: '02-24', at: '02-25', note: 'Zatwierdzam. Zamówić 6 sztuk do pilotażu.' } }],
+    ['h07', 'f1', 'Wzór umowy o poufności (NDA) z doradcą prawnym', ['nd'], '02-27', ['l_klient']],
+    ['h08', 'f1', 'Szkolenie BHP i RODO dla audytorów', ['tz', 'ek'], '02-27', ['l_met']],
+    ['h09', 'f2', 'Protokół audytu logistycznego (wersja 1)', ['ek'], '03-06', ['l_met']],
+    ['h10', 'f2', 'Zakup loggerów do pilotażu (6 szt.)', ['ml'], '03-10', ['l_data']],
+    ['h11', 'f2', 'Test aplikacji terenowej: wersja 0.9', ['ml', 'tz'], '03-13', ['l_data'], { cl: ['Scenariusze testu', ['Formularz wizyty', 'Zdjęcia zaplecza', 'Zapis offline', 'Eksport danych']] }],
+    ['h12', 'f2', 'Pilotaż: wizyty w 3 placówkach (Warszawa, Łódź, Poznań)', ['tz', 'ek'], '03-27', ['l_data', 'l_met'], { cl: ['Wizyty w placówkach', ['Warszawa: wizyta i pomiary', 'Łódź: wizyta i pomiary', 'Poznań: wizyta i pomiary']] }],
+    ['h13', 'f2', 'Zamknięcie I kwartału: podsumowanie wyników', ['kw'], '03-31', ['l_klient']],
+    ['h14', 'f2', 'Analiza danych z pilotażu', ['ml'], '04-08', ['l_data']],
+    ['h15', 'f2', 'Raport z pilotażu i wnioski do protokołu', ['ek', 'kw'], '04-15', ['l_met']],
+    ['h16', 'f2', 'Ankieta zadowolenia placówek po pilotażu', ['nd'], '04-17', ['l_klient']],
+    ['h17', 'f2', 'Protokół audytu logistycznego (wersja 1.1)', ['ek'], '04-23', ['l_met'], { decision: { status: 'approved', q: 'Czy zatwierdzasz protokół audytu w wersji 1.1 do użycia w badaniach?', by: 'ek', asked: '04-21', at: '04-22', note: 'Zatwierdzam. Zakres bez zmian, dodać pole o godzinie rozładunku.' } }],
+    ['h18', 'f2', 'Rozliczenie pilotażu i przegląd ryzyk', ['kw'], '04-24', ['l_klient']],
+    ['h19', 'f3', 'Lista 40 potencjalnych klientów (sieci handlowe)', ['nd'], '05-08', ['l_klient']],
+    ['h20', 'f3', 'Udział w targach logistycznych (stoisko informacyjne)', ['kw', 'nd'], '05-13', ['l_klient']],
+    ['h21', 'f3', 'Prezentacje oferty dla 9 sieci', ['nd', 'kw'], '06-12', ['l_klient'], { cl: ['Prezentacje', ['Sieć 1', 'Sieć 2', 'Sieć 3', 'Sieć 4', 'Sieć 5', 'Sieć 6', 'Sieć 7', 'Sieć 8', 'Sieć 9']] }],
+    ['h22', 'f3', 'Wyceny dla zainteresowanych sieci', ['kw'], '06-26', ['l_klient']],
+    ['h23', 'f3', 'Zamknięcie I półrocza: wyniki finansowe i plan II półrocza', ['kw'], '07-10', ['l_klient']],
+    ['h24', 'f3', 'Plan zastępstw urlopowych (lipiec–sierpień)', ['kw', 'tz'], '07-17', ['l_klient']],
+    ['h25', 'f3', 'Negocjacje warunków (zakres, termin, poufność)', ['kw', 'nd'], '07-31', ['l_klient']],
+    ['h26', 'f3', 'Odpowiedź na zapytanie ofertowe (22 zlecenia)', ['kw', 'nd'], '09-04', ['l_klient'], { cl: ['Dokumenty oferty', ['Opis metody', 'Harmonogram', 'Wycena', 'Załączniki prawne']] }],
+    ['h27', 'f3', 'Prezentacja końcowa oferty dla komisji', ['kw'], '09-18', ['l_klient']],
+    ['h28', 'f3', 'Doprecyzowanie zakresu po pytaniach komisji', ['nd', 'ek'], '09-25', ['l_klient']],
+    ['h29', 'f3', 'Aktualizacja budżetu na 21 zleceń (148 tys. zł)', ['kw'], '09-30', ['l_klient'], { decision: { status: 'approved', q: 'Czy zatwierdzasz budżet projektu 148 000 zł na 21 zleceń (5 placówek na sieć)?', by: 'kw', asked: '09-28', at: '09-29', note: 'Zatwierdzam. Rezerwa 10% zostaje w budżecie.' } }],
+    ['h30', 'f4', 'Podpisanie umowy ramowej z klientami', ['kw', 'nd'], '10-08', ['l_klient']],
+    ['h31', 'f4', 'Zamówienie loggerów temperatury (partia 1: 24 szt.)', ['ml'], '10-14', ['l_data']],
+    ['h32', 'f4', 'Powołanie zespołu projektu i podział ról', ['kw'], '10-16', ['l_klient']],
+    ['h33', 'f4', 'Harmonogram ramowy: fala 1 i fala 2', ['kw', 'tz'], '10-21', ['l_klient']],
+    ['h34', 'f4', 'Rekrutacja audytora zewnętrznego (Śląsk)', ['tz'], '10-23', ['l_klient']],
+    ['h35', 'f4', 'Wstępna analiza lokalizacji placówek do próby', ['ek', 'ml'], '10-30', ['l_data']],
+  ];
+  HIST.forEach(([id, phase, title, own, md, labels, o = {}]) => {
+    const c = card(id, 'l_done', title, {
+      phase, hist: true, labels, members: own.map((x) => M[x]), due: `2026-${md}`, desc: o.desc || '',
+      created: minusDays(md, 12), updated: ts(md, '16:00'), closedAt: ts(md, '16:00'),
+      checklists: o.cl ? [chk('k_' + id, o.cl[0], o.cl[1].map((t) => [t, 1]))] : [],
+    });
+    if (o.decision) {
+      const d = o.decision;
+      c.decision = { status: d.status, question: d.q, asked: ts(d.asked, '09:30'), by: M[d.by], note: d.note, at: ts(d.at, '08:45'), resolvedBy: 'boss' };
+      c.comments = [ev('e_' + id + 'a', M[d.by], 'poproszono szefa o decyzję', ts(d.asked, '09:30')), ev('e_' + id + 'b', 'boss', `${{ approved: 'zatwierdzono', changes: 'zwrócono z uwagami', rejected: 'odrzucono' }[d.status]} decyzję: ${d.note}`, ts(d.at, '08:45'))];
+    }
+  });
+
+  /* spotkania z historii (styczeń – październik) */
+  const ALLK = ['kw', 'tz', 'ml', 'ek', 'nd'];
+  const hm = (id, title, md, st, en, room, topic, org, parts, agenda, notes, items) => mt(id, title, `2026-${md}`, st, en, room, topic, org, parts, 'done', agenda, notes, items);
+  hm('mh0108', 'Kick-off roku 2026: cele i budżet', '01-08', '10:00', '11:30', 'Sala A', ['l_klient'], 'kw', ALLK, 'Cele roku, budżet, plan zatrudnienia.', 'Cel roku: pierwszy kontrakt ramowy z siecią handlową.', [{ id: 'ih1', text: 'Przygotować budżet roczny i plan zatrudnienia', owner: M.kw, due: '2026-01-16', cardId: 'h02' }]);
+  hm('mh0122', 'Warsztat: rynek badań logistycznych', '01-22', '13:00', '15:00', 'Sala B', ['l_met'], 'ek', ['ek', 'kw', 'nd'], 'Konkurencja, metody pomiaru, ceny usług.', '', [{ id: 'ih2', text: 'Zebrać wymagania od 8 potencjalnych klientów', owner: M.nd, due: '2026-02-06', cardId: 'h03' }]);
+  hm('mh0226', 'Wybór dostawcy loggerów', '02-26', '11:00', '12:00', 'Online', ['l_data'], 'ml', ['ml', 'tz', 'kw'], 'Porównanie trzech ofert: cena, dokładność, serwis.', 'Wybrano dostawcę B.', [{ id: 'ih3', text: 'Złożyć zamówienie na 6 loggerów do pilotażu', owner: M.ml, due: '2026-03-10', cardId: 'h10' }]);
+  hm('mh0312', 'Odprawa audytorów: pilotaż', '03-12', '09:00', '10:30', 'Sala A', ['l_met', 'l_data'], 'tz', ['tz', 'ek', 'ml'], 'Trasy pilotażu, protokół, praca z loggerami.', '', [{ id: 'ih4', text: 'Wykonać wizyty pilotażowe w 3 placówkach', owner: M.tz, due: '2026-03-27', cardId: 'h12' }]);
+  hm('mh0409', 'Podsumowanie pilotażu: wnioski', '04-09', '10:00', '11:30', 'Sala A', ['l_met'], 'ek', ['ek', 'ml', 'tz', 'kw'], 'Wyniki pilotażu, braki w protokole, jakość danych.', 'Protokół wymaga pola o godzinie rozładunku.', [{ id: 'ih5', text: 'Poprawić protokół i przygotować wersję 1.1', owner: M.ek, due: '2026-04-23', cardId: 'h17' }]);
+  hm('mh0514', 'Spotkanie z pierwszymi sieciami', '05-14', '14:00', '15:00', 'Online', ['l_klient'], 'nd', ['nd', 'kw'], 'Prezentacja oferty, pytania o dostęp do placówek.', 'Zainteresowanie zgłosiło 9 sieci.', []);
+  hm('mh0618', 'Negocjacje warunków z klientami', '06-18', '11:00', '12:30', 'Online', ['l_klient'], 'kw', ['kw', 'nd'], 'Zakres, terminy, poufność, cena.', '', [{ id: 'ih6', text: 'Przygotować wyceny dla zainteresowanych sieci', owner: M.kw, due: '2026-06-26', cardId: 'h22' }]);
+  hm('mh0709', 'Przegląd półroczny 2026', '07-09', '10:00', '12:00', 'Sala A', ['l_klient'], 'kw', ALLK, 'Wyniki I półrocza, plan II półrocza, urlopy.', '', [{ id: 'ih7', text: 'Zaplanować zastępstwa na okres urlopowy', owner: M.kw, due: '2026-07-17', cardId: 'h24' }]);
+  hm('mh0827', 'Planowanie sezonu jesiennego', '08-27', '10:00', '11:30', 'Sala A', ['l_klient'], 'kw', ALLK, 'Po wakacjach: kalendarz zapytań ofertowych i obsada.', '', []);
+  hm('mh0924', 'Zapytanie ofertowe: omówienie 22 zleceń', '09-24', '10:00', '12:00', 'Sala A', ['l_klient'], 'kw', ['kw', 'nd', 'ek'], 'Lista 22 zleceń, pytania komisji, zakres.', 'Do doprecyzowania zostały dwa wiersze listy.', [{ id: 'ih8', text: 'Doprecyzować zakres po pytaniach komisji', owner: M.nd, due: '2026-09-25', cardId: 'h28' }]);
+  hm('mh1008', 'Podpisanie umowy ramowej', '10-08', '12:00', '13:00', 'Online', ['l_klient'], 'kw', ['kw', 'nd'], 'Podpisanie umowy ramowej z klientami.', 'Umowa podpisana.', []);
+  hm('mh1022', 'Przygotowanie zespołu do badania jesiennego', '10-22', '10:00', '11:30', 'Sala A', ['l_met', 'l_data'], 'kw', ALLK, 'Role, harmonogram fal, narzędzia, budżet.', '', [{ id: 'ih9', text: 'Zrekrutować audytora zewnętrznego (Śląsk)', owner: M.tz, due: '2026-10-23', cardId: 'h34' }]);
+  Object.values(D.meetings).forEach((m) => (m.items || []).forEach((it) => { const c = it.cardId && D.cards[it.cardId]; if (c && !c.source) c.source = { meetingId: m.id, itemId: it.id }; }));
+
+  /* spotkania cykliczne: przeglądy tygodniowe i miesięczne (bieżące i przyszłe) */
+  ['2026-11-23', '2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25', '2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22'].forEach((d) => {
+    const id = 'mw' + d.replace(/-/g, '');
+    mt(id, 'Przegląd tygodniowy zespołu', d, '10:00', '11:00', 'Sala A', ['l_klient'], 'kw', ALLK, 'planned', 'Stan zadań, decyzje szefa, ryzyka i budżet.', '', []);
+    D.meetings[id].series = { id: 'przeglad-tyg', label: 'co tydzień' };
+  });
+  [['mm20270105', '2027-01-05'], ['mm20270202', '2027-02-02']].forEach(([id, d]) => {
+    mt(id, 'Przegląd miesięczny: wskaźniki i budżet', d, '10:00', '11:00', 'Online', ['l_klient'], 'kw', ['kw', 'ml', 'nd'], 'planned', 'Karta wyników, wydatki, ryzyka, wnioski na kolejny miesiąc.', '', []);
+    D.meetings[id].series = { id: 'przeglad-mies', label: 'co miesiąc' };
+  });
+  mt('mf1222', 'Podsumowanie badania jesiennego z zespołem', '2026-12-22', '10:00', '12:00', 'Sala A', ['l_klient', 'l_met'], 'kw', ALLK, 'planned', 'Co zadziałało, co poprawić w protokole, wnioski do edycji wiosennej.', '', []);
+  mt('mf0119', 'Kwartalny przegląd z klientami cyklicznymi', '2027-01-19', '13:00', '14:30', 'Online', ['l_klient'], 'nd', ['nd', 'kw', 'ek'], 'planned', 'Wyniki badania, oczekiwania wobec kolejnej edycji.', '', []);
+  mt('mf0127', 'Warsztat: planowanie edycji wiosennej 2027', '2027-01-27', '10:00', '12:00', 'Sala A', ['l_klient', 'l_met'], 'kw', ALLK, 'planned', 'Zakres, liczba sieci, obsada, budżet, kalendarz.', '', []);
+  mt('mf0210', 'Szkolenie odświeżające audytorów (sesja 1)', '2027-02-10', '09:00', '12:00', 'Sala B', ['l_met'], 'tz', ['tz', 'ek', 'ml'], 'planned', 'Protokół w wersji 3, aplikacja terenowa, zasady w placówce.', '', []);
+  D.meetings.mf0210.series = { id: 'szkolenie-kw', label: 'co kwartał' };
+
+  /* ================= PLAN NA 3 MIESIĄCE (po zakończeniu badania jesiennego, do 26.02.2027) ================= */
+  const FUT = [
+    ['f01', 'Rozliczenie projektu jesiennego: faktury końcowe', ['nd', 'kw'], '2026-12-22', ['l_klient'], { cl: ['Rozliczenie', ['Zestawienie wizyt i kosztów', 'Faktury dla klientów', 'Potwierdzenie płatności']] }],
+    ['f02', 'Podsumowanie roku 2026: wnioski i cele na 2027', ['kw'], '2026-12-23', ['l_klient']],
+    ['f03', 'Raport miesięczny dla kierownictwa: grudzień', ['kw'], '2026-12-30', ['l_klient'], { series: { id: 'raport-mies', every: 'month', label: 'co miesiąc' } }],
+    ['f04', 'Przegląd rejestru ryzyk', ['kw', 'ek'], '2026-12-21', ['l_klient'], { series: { id: 'ryzyka', every: 'fortnight', label: 'co 2 tygodnie' } }],
+    ['f05', 'Przegląd rejestru ryzyk', ['kw', 'ek'], '2027-01-04', ['l_klient'], { series: { id: 'ryzyka', every: 'fortnight', label: 'co 2 tygodnie' } }],
+    ['f06', 'Przegląd budżetu i prognoza kosztów na I kwartał 2027', ['kw'], '2027-01-08', ['l_klient'], { series: { id: 'budzet-kw', every: 'quarter', label: 'co kwartał', rolling: true } }],
+    ['f07', 'Odnowienie umów NDA z klientami cyklicznymi', ['nd'], '2027-01-11', ['l_klient']],
+    ['f08', 'Aktualizacja protokołu audytu do wersji 3 (wnioski z badania)', ['ek'], '2027-01-12', ['l_met']],
+    ['f09', 'Kalibracja loggerów: przegląd kwartalny', ['ml'], '2027-01-15', ['l_data'], { series: { id: 'kalibracja', every: 'quarter', label: 'co kwartał', rolling: true }, cl: ['Kalibracja', ['Pomiar w komorze (0 °C i 8 °C)', 'Wymiana baterii', 'Aktualizacja oprogramowania', 'Protokół kalibracji']] }],
+    ['f10', 'Przegląd rejestru ryzyk', ['kw', 'ek'], '2027-01-18', ['l_klient'], { series: { id: 'ryzyka', every: 'fortnight', label: 'co 2 tygodnie' } }],
+    ['f11', 'Ankieta satysfakcji klientów (4 tygodnie po raportach)', ['nd'], '2027-01-20', ['l_klient']],
+    ['f12', 'Zarchiwizować surowe dane i usunąć zdjęcia zaplecza (zgodnie z NDA)', ['ml', 'ek'], '2027-01-22', ['l_data'], { cl: ['Retencja danych', ['Zebrać pliki surowe z loggerów', 'Zarchiwizować dane w szyfrowanym repozytorium', 'Usunąć zdjęcia zaplecza', 'Potwierdzić usunięcie klientom']] }],
+    ['f13', 'Planowanie edycji wiosennej 2027: oferta dla klientów', ['kw', 'nd'], '2027-01-26', ['l_klient']],
+    ['f14', 'Raport miesięczny dla kierownictwa: styczeń', ['kw'], '2027-01-29', ['l_klient'], { series: { id: 'raport-mies', every: 'month', label: 'co miesiąc' } }],
+    ['f15', 'Przegląd rejestru ryzyk', ['kw', 'ek'], '2027-02-01', ['l_klient'], { series: { id: 'ryzyka', every: 'fortnight', label: 'co 2 tygodnie' } }],
+    ['f16', 'Szkolenie odświeżające dla audytorów (kwartalne)', ['tz', 'ek'], '2027-02-09', ['l_met'], { series: { id: 'szkolenie-kw', every: 'quarter', label: 'co kwartał', rolling: true } }],
+    ['f17', 'Rekrutacja audytorów na sezon wiosenny', ['tz'], '2027-02-12', ['l_klient']],
+    ['f18', 'Przegląd rejestru ryzyk', ['kw', 'ek'], '2027-02-15', ['l_klient'], { series: { id: 'ryzyka', every: 'fortnight', label: 'co 2 tygodnie' } }],
+    ['f19', 'Przegląd roczny umowy ramowej z klientami', ['kw'], '2027-02-19', ['l_klient']],
+    ['f20', 'Raport miesięczny dla kierownictwa: luty', ['kw'], '2027-02-26', ['l_klient'], { series: { id: 'raport-mies', every: 'month', label: 'co miesiąc' } }],
+  ];
+  FUT.forEach(([id, title, own, due, labels, o = {}]) => {
+    card('t_' + id, 'l_todo', title, {
+      phase: 'f6', labels, members: own.map((x) => M[x]), due, series: o.series ? { rolling: false, ...o.series } : undefined,
+      checklists: o.cl ? [chk('k_' + id, o.cl[0], o.cl[1].map((t) => [t, 0]))] : [],
+      created: '2026-11-10T09:00:00',
+    });
+    if (!D.cards['t_' + id].series) delete D.cards['t_' + id].series;
+  });
+  /* zadanie cykliczne w trakcie badania: po zakończeniu powstaje kolejne (partia 2, 3, ...) */
+  D.cards.t_jakosc.series = { id: 'jakosc-partie', every: 'fortnight', label: 'co 2 tygodnie', rolling: true };
+
+  /* zamknięte ryzyka z wcześniejszych faz */
+  risk(9, 'Brak placówek chętnych do pilotażu', 3, 4, 'Placówki odmawiały wizyt pilotażowych.', 'Zamknięte: pilotaż odbył się w 3 placówkach (marzec).', ['tz']); D.risks.r9.status = 'closed';
+  risk(10, 'Opóźnienie dostawy loggerów do pilotażu', 3, 3, 'Dostawca przesunął termin o 2 tygodnie.', 'Zamknięte: loggery dostarczono, pilotaż bez opóźnień.', ['ml']); D.risks.r10.status = 'closed';
+  risk(11, 'Odejście audytora w trakcie pilotażu', 2, 4, 'Zgłoszenie rezygnacji w kwietniu.', 'Zamknięte: zastępstwo z rekrutacji lutowej.', ['tz', 'kw']); D.risks.r11.status = 'closed';
+  risk(12, 'Niejasny zakres zapytania ofertowego', 3, 4, 'Pytania komisji o dwa wiersze listy zleceń.', 'Zamknięte: zakres doprecyzowany przed złożeniem oferty.', ['nd']); D.risks.r12.status = 'closed';
+
+  /* wydatki 2026 sprzed projektu jesiennego (poza budżetem 148 tys. zł) */
+  D.meta.budget.expenses.unshift(
+    ex('x01', '2026-01-12', 'Raport branżowy o rynku usług logistycznych', 2900),
+    ex('x02', '2026-01-30', 'Konsultacje prawne: NDA i RODO', 3800),
+    ex('x03', '2026-02-18', 'Ogłoszenia rekrutacyjne (audytorzy)', 1450),
+    ex('x04', '2026-02-27', 'Szkolenie BHP i RODO dla audytorów', 2600),
+    ex('x05', '2026-03-10', 'Loggery do pilotażu (6 szt.)', 2460),
+    ex('x06', '2026-03-24', 'Dojazdy i noclegi: pilotaż', 2180),
+    ex('x07', '2026-04-02', 'Licencja aplikacji terenowej (pilotaż)', 1200),
+    ex('x08', '2026-04-15', 'Druk materiałów oferty', 780),
+    ex('x09', '2026-05-12', 'Targi logistyczne: stoisko i dojazd', 8900),
+    ex('x10', '2026-05-28', 'Hosting i domena strony oferty', 640),
+    ex('x11', '2026-06-10', 'Dojazdy: prezentacje oferty dla sieci', 3150),
+    ex('x12', '2026-06-30', 'Ubezpieczenie OC (roczne)', 4100),
+    ex('x13', '2026-07-15', 'Wsparcie prawne: umowa ramowa', 3300),
+    ex('x14', '2026-08-20', 'Narzędzie do wycen (licencja)', 1900),
+    ex('x15', '2026-09-08', 'Dojazdy: prezentacja przed komisją', 1240),
+    ex('x16', '2026-09-30', 'Wynajem sali na prezentację ofertową', 1600),
+    ex('x17', '2026-10-20', 'Materiały szkoleniowe dla audytorów', 900),
+  );
+
+  /* fazy roku, kamienie milowe, trend wskaźników */
+  D.meta.phases = [
+    { id: 'f1', name: 'Przygotowanie oferty i zespołu', start: '2026-01-05', end: '2026-02-27', note: 'Zespół audytorów, wzór NDA, wybór dostawcy loggerów i szablon oferty.' },
+    { id: 'f2', name: 'Pilotaż metodologii', start: '2026-03-02', end: '2026-04-24', note: 'Protokół audytu w wersji 1.1 po wizytach w 3 placówkach pilotażowych.' },
+    { id: 'f3', name: 'Pozyskanie klientów i umowy', start: '2026-05-04', end: '2026-09-30', note: 'Prezentacje oferty dla 9 sieci, zapytanie ofertowe na 22 zlecenia i budżet 148 tys. zł.' },
+    { id: 'f4', name: 'Przygotowanie badania jesiennego', start: '2026-10-01', end: '2026-11-01', note: 'Umowa ramowa, zespół projektu, harmonogram fal i zamówienie loggerów.' },
+    { id: 'f5', name: 'Badanie jesienne: 21 sieci', start: '2026-11-02', end: '2026-12-18', note: 'Bieżące badanie terenowe, analiza danych i raporty dla klientów.' },
+    { id: 'f6', name: 'Cykl raportowy i edycja wiosenna 2027', start: '2026-12-21', end: '2027-02-26', note: 'Rozliczenie, raporty miesięczne, kalibracje i planowanie kolejnej edycji.' },
+  ];
+  D.meta.milestones = [
+    { id: 'ms1', date: '2026-02-27', title: 'Oferta i zespół gotowe' },
+    { id: 'ms2', date: '2026-04-23', title: 'Protokół v1.1 zatwierdzony' },
+    { id: 'ms3', date: '2026-07-10', title: 'Przegląd półroczny' },
+    { id: 'ms4', date: '2026-09-30', title: 'Budżet 148 tys. zł zatwierdzony' },
+    { id: 'ms5', date: '2026-10-08', title: 'Umowa ramowa podpisana' },
+    { id: 'ms6', date: '2026-11-02', title: 'Start badania jesiennego' },
+    { id: 'ms7', date: '2026-12-18', title: 'Prezentacje wyników' },
+    { id: 'ms8', date: '2027-02-26', title: 'Koniec cyklu raportowego' },
+  ];
+  D.meta.kpiHistory = {
+    k2: [['2026-03', 4.1], ['2026-04', 4.2], ['2026-05', 4.2], ['2026-06', 4.3], ['2026-07', 4.4], ['2026-08', 4.4], ['2026-09', 4.5], ['2026-10', 4.5]],
+    k3: [['2026-03', 100], ['2026-04', 100], ['2026-05', 92], ['2026-06', 100], ['2026-07', 100], ['2026-08', 95], ['2026-09', 100], ['2026-10', 100]],
+    k7: [['2026-03', 88], ['2026-04', 90], ['2026-05', 93], ['2026-06', 94], ['2026-07', 95], ['2026-08', 96], ['2026-09', 96], ['2026-10', 95]],
+  };
+  D.meta.project.horizon = '2027-02-26';
+
+  /* fazy i data zakończenia dla pozostałych zadań, znaczniki ukończenia */
+  Object.values(D.cards).forEach((c) => {
+    const l = D.lists[c.listId];
+    if (!l || l.kind !== 'status' || c.stage) return;
+    if (!c.phase) c.phase = c.due && c.due > '2026-12-18' ? 'f6' : 'f5';
+    if (l.tone === 'done' && !c.closedAt) c.closedAt = (c.due || '2026-11-10') + 'T16:00:00';
+  });
+
   D.meta.sim = { today: DEMO_START, step: 0, log: [] };
   D.meta.seeded = { v: SEED_VERSION };
   return D;

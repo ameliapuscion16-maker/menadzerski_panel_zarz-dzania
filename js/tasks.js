@@ -5,13 +5,15 @@ const TONE_NAME = { todo: 'Do zrobienia', progress: 'W trakcie', done: 'Zrobione
 const ownerNames = (c) => (c.members || []).map(firstName).join(', ');
 
 /* ---------- filtry ---------- */
-const tfActive = () => !!(ui.tf.q || ui.tf.status || ui.tf.member || ui.tf.due || ui.tf.label);
+const tfActive = () => !!(ui.tf.q || ui.tf.status || ui.tf.member || ui.tf.due || ui.tf.label || ui.tf.phase);
+const monthTitle = (ym) => { const s = MONTHS[Number(ym.slice(5, 7)) - 1]; return `${s.charAt(0).toUpperCase()}${s.slice(1)} ${ym.slice(0, 4)}`; };
 function taskMatches(c) {
   const f = ui.tf;
   if (f.q && !norm(c.title + ' ' + (c.desc || '') + ' ' + ownerNames(c)).includes(norm(f.q))) return false;
   if (f.status && c.listId !== f.status) return false;
   if (f.member === '_none' ? (c.members || []).length : f.member && !(c.members || []).includes(f.member)) return false;
   if (f.label && !(c.labels || []).includes(f.label)) return false;
+  if (f.phase && c.phase !== f.phase) return false;
   if (f.due) {
     const ds = dueState(c); const d = c.due ? diffDays(c.due, todayStr()) : null;
     if (f.due === 'overdue' && ds !== 'overdue') return false;
@@ -51,7 +53,7 @@ function taskRow(c) {
 }
 
 function tasksBodyHTML() {
-  const all = taskCards();
+  const all = tasksOfPeriod(ui.tf.period || 'now');
   const list = all.filter(taskMatches);
   const g = ui.tf.group;
   let groups = [];
@@ -69,10 +71,15 @@ function tasksBodyHTML() {
       { k: 'n', title: 'Bez terminu', rows: b((c) => !c.due && !isCardClosed(c)) },
       { k: 'z', title: 'Zakończone', tone: 'done', rows: b(isCardClosed) },
     ];
+  } else if (g === 'miesiac') {
+    const by = {};
+    list.forEach((c) => { const k = (c.due || '0000-00').slice(0, 7); (by[k] = by[k] || []).push(c); });
+    const keys = Object.keys(by).sort(); if (ui.tf.period === 'past') keys.reverse();
+    groups = keys.map((k) => ({ k, title: k === '0000-00' ? 'Bez terminu' : monthTitle(k), rows: by[k] }));
   } else groups = [{ k: 'all', title: 'Wszystkie zadania', rows: list }];
   const rows = groups.filter((x) => x.rows.length || (g === 'status' && !tfActive())).map((x) => {
     const done = x.rows.filter(isCardClosed).length; const col = ui.tf.collapsed[g + x.k];
-    const body = sortBy(x.rows, (c) => 0).sort(byDue).map(taskRow).join('');
+    const body = x.rows.slice().sort(ui.tf.period === 'past' ? (a, b) => byDue(b, a) : byDue).map(taskRow).join('');
     return `<tbody class="grp-body"><tr class="grp tone-${x.tone || 'none'}" data-act="grp-toggle" data-k="${g + x.k}" tabindex="0" data-enter="grp-toggle" aria-expanded="${!col}"><td colspan="6"><span class="grp-h">${ico(col ? 'chevr' : 'chevd')}${x.av ? avatar(x.av, 'xs') : ''}<b>${esc(x.title)}</b><span class="count">${x.rows.length}</span>${x.rows.length ? `<small>${done} z ${x.rows.length} zakończonych</small>` : ''}</span></td></tr>${col ? '' : body || `<tr><td colspan="6" class="muted empty-row">Brak zadań w tej grupie.</td></tr>`}</tbody>`;
   }).join('');
   return `<table class="tbl task-tbl"><thead><tr><th>Zadanie</th><th>Status</th><th>Odpowiedzialni</th><th>Obszar</th><th>Termin</th><th>Postęp</th></tr></thead>${rows || '<tbody><tr><td colspan="6"><div class="empty-note">Żadne zadanie nie pasuje do filtrów.</div></td></tr></tbody>'}</table>
@@ -81,19 +88,22 @@ function tasksBodyHTML() {
 const refreshTasks = () => { const b = $('#tasks-body'); if (b) { b.innerHTML = tasksBodyHTML(); } };
 
 function renderTasksView() {
-  const f = ui.tf; const all = taskCards(); const lists = statusLists();
+  const f = ui.tf; const all = tasksOfPeriod(f.period || 'now'); const lists = statusLists();
+  const per = [['now', 'Bieżące'], ['future', 'Zaplanowane'], ['past', 'Historia'], ['all', 'Wszystkie']].map(([v, t]) => [v, t, tasksOfPeriod(v).length]);
   const seg = [['', 'Wszystkie', all.length]].concat(lists.map((l) => [l.id, l.title, all.filter((c) => c.listId === l.id).length]));
   const board = mainBoard() || { labels: [] };
   return `<div class="sheet flush">
     <div class="toolbar">
       <label class="search">${ico('search')}<input id="tf-q" type="search" placeholder="Szukaj zadania lub osoby…" value="${esc(f.q)}" data-inp="tf-q" aria-label="Szukaj zadania"></label>
-      <button class="btn sm tb-toggle" data-act="tf-toggle" aria-expanded="${!!f.open}">${ico('filter')} Filtry${['member', 'due', 'label'].filter((k) => f[k]).length ? ` <span class="count">${['member', 'due', 'label'].filter((k) => f[k]).length}</span>` : ''}</button>
+      <button class="btn sm tb-toggle" data-act="tf-toggle" aria-expanded="${!!f.open}">${ico('filter')} Filtry${['member', 'due', 'label', 'phase'].filter((k) => f[k]).length ? ` <span class="count">${['member', 'due', 'label', 'phase'].filter((k) => f[k]).length}</span>` : ''}</button>
+      <div class="seg seg-period" role="group" aria-label="Okres">${per.map(([v, t, n]) => `<button class="${(f.period || 'now') === v ? 'on' : ''}" data-act="tf-period" data-v="${v}" aria-pressed="${(f.period || 'now') === v}">${t} <small>${n}</small></button>`).join('')}</div>
       <div class="seg" role="group" aria-label="Status">${seg.map(([v, t, n]) => `<button class="${f.status === v ? 'on' : ''}" data-act="tf-status" data-v="${v}" aria-pressed="${f.status === v}">${esc(t)} <small>${n}</small></button>`).join('')}</div>
       <div class="tb-filters ${f.open ? 'open' : ''}">
       <select data-chg="tf-member" aria-label="Osoba"><option value="">Wszystkie osoby</option>${members().map((m) => `<option value="${m.id}" ${f.member === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}<option value="_none" ${f.member === '_none' ? 'selected' : ''}>Bez właściciela</option></select>
       <select data-chg="tf-due" aria-label="Termin">${[['', 'Każdy termin'], ['overdue', 'Po terminie'], ['week', 'Najbliższe 7 dni'], ['none', 'Bez terminu']].map(([v, t]) => `<option value="${v}" ${f.due === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
       <select data-chg="tf-label" aria-label="Obszar"><option value="">Wszystkie obszary</option>${board.labels.map((l) => `<option value="${l.id}" ${f.label === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select>
-      <label class="fld inline"><span>Grupuj:</span><select data-chg="tf-group" aria-label="Grupowanie">${[['status', 'wg statusu'], ['osoba', 'wg osoby'], ['termin', 'wg terminu'], ['brak', 'bez grupowania']].map(([v, t]) => `<option value="${v}" ${f.group === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <select data-chg="tf-phase" aria-label="Faza"><option value="">Wszystkie fazy</option>${(S.meta.phases || []).map((p) => `<option value="${p.id}" ${f.phase === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+      <label class="fld inline"><span>Grupuj:</span><select data-chg="tf-group" aria-label="Grupowanie">${[['status', 'wg statusu'], ['miesiac', 'wg miesiąca'], ['osoba', 'wg osoby'], ['termin', 'wg terminu'], ['brak', 'bez grupowania']].map(([v, t]) => `<option value="${v}" ${f.group === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       <span class="grow"></span>${btn('import-open', `${ico('upload')} Importuj z Excela`, 'sm')}
       </div>
     </div>
@@ -106,7 +116,9 @@ C['tf-due'] = (el) => { ui.tf.due = el.value; refreshTasks(); };
 C['tf-label'] = (el) => { ui.tf.label = el.value; refreshTasks(); };
 C['tf-group'] = (el) => { ui.tf.group = el.value; saveUi(); refreshTasks(); };
 A['tf-toggle'] = () => { ui.tf.open = !ui.tf.open; requestRender({ only: 'main' }); };
-A['tf-clear'] = () => { Object.assign(ui.tf, { q: '', status: '', member: '', due: '', label: '' }); requestRender({ only: 'main' }); };
+A['tf-clear'] = () => { Object.assign(ui.tf, { q: '', status: '', member: '', due: '', label: '', phase: '' }); requestRender({ only: 'main' }); };
+A['tf-period'] = (el) => { ui.tf.period = el.dataset.v; ui.tf.status = ''; ui.tf.group = el.dataset.v === 'now' ? 'status' : 'miesiac'; saveUi(); requestRender({ only: 'main' }); };
+C['tf-phase'] = (el) => { ui.tf.phase = el.value; refreshTasks(); };
 A['grp-toggle'] = (el) => { const k = el.dataset.k; ui.tf.collapsed[k] = !ui.tf.collapsed[k]; refreshTasks(); };
 K['grp-toggle'] = A['grp-toggle'];
 A.noop = () => {};
