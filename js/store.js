@@ -88,9 +88,23 @@ async function readRemote() {
   return remote;
 }
 
+/* Jednorazowa migracja nazwy sali w danych zapisanych przed zmianą etykiety.
+   Nie resetuje projektu ani pozostałych danych użytkownika. */
+function migrateRoomName() {
+  let changed = false;
+  for (const meeting of Object.values(S.meetings || {})) {
+    if (meeting.room === 'Sala A') {
+      meeting.room = 'Sala Cytrynowa';
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 function adoptRemote(remote) {
   S = remote;
   markSaved();
+  if (migrateRoomName()) schedule();
 }
 
 function applySnapshot(col, snap) {
@@ -143,8 +157,9 @@ function loadLocal() {
     }
   } catch (e) { /* uszkodzone dane — zaczynamy od nowa */ }
   if (!ok) S = makeSeed();
+  const migrated = migrateRoomName();
   markSaved();
-  if (!ok) lsSet(LS_DATA, JSON.stringify(S));
+  if (!ok || migrated) lsSet(LS_DATA, JSON.stringify(S));
 }
 
 function resetDemo() {
